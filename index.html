@@ -703,7 +703,9 @@ function drawK(){const s=$('ksvg'),W=s.clientWidth,H=s.clientHeight;if(!W)return
   if(i%every===0){const d=parseKey(ks[i]);o+=`<text x="${cx+bw/2}" y="${H-9}" text-anchor="middle">${d.getDate()}/${d.getMonth()+1}</text>`}});
  const done=ks.filter(k=>k!==t0&&meals(k).length),av=done.length?done.reduce((a,k)=>a+totals(k).kcal,0)/done.length:null;
  if(av!=null)o+=`<g class="goal"><line x1="${L}" x2="${xe}" y1="${y(av)}" y2="${y(av)}" stroke="var(--ink)" stroke-opacity=".55" stroke-width="2" stroke-dasharray="1.5 4" stroke-linecap="round"/><text x="${L+6}" y="${y(av)+17}" style="fill:var(--ink)">média ${fmt(av)}</text></g>`;
- o+=`<g class="goal"><polyline points="${gs.map((g,i)=>`${L+i*bw},${y(g)} ${L+(i+1)*bw},${y(g)}`).join(' ')}" fill="none" stroke="var(--ink)" stroke-dasharray="5 5" stroke-linecap="round"/><text x="${xe}" y="${y(gs.at(-1))-7}" text-anchor="end" style="fill:var(--ink)">meta ${fmt(gs.at(-1))}</text></g>`;
+ // the current goal carries on across the empty slots to the right edge
+ const gpts=gs.map((g,i)=>`${L+i*bw},${y(g)} ${L+(i+1)*bw},${y(g)}`).join(' ')+(ks.length<N?` ${W-R},${y(gs.at(-1))}`:'');
+ o+=`<g class="goal"><polyline points="${gpts}" fill="none" stroke="var(--ink)" stroke-dasharray="5 5" stroke-linecap="round"/><text x="${W-R}" y="${y(gs.at(-1))-7}" text-anchor="end" style="fill:var(--ink)">meta ${fmt(gs.at(-1))}</text></g>`;
  s.classList.toggle('an',animK);animK=false;s.innerHTML=o;
  $('kfig').setAttribute('aria-label','Calorias por dia: '+(r.p?r.p.name:'todos os dias'))}
 function drawW(){const s=$('wsvg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;s._w=W;s._h=H;const w=[...S.weights].sort((a,b)=>a.d<b.d?-1:1);
@@ -926,7 +928,7 @@ onDlg('dclear',v=>{
  if(v==='day')delete S.days[cur];else if(v==='all'){S.days={};S.weights=[]}else return;
  save();renderAll()});
 $('bexp').onclick=exportData;$('bimp').onclick=()=>$('fimp').click();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cur!==today()){cur=today();renderAll()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(!henc)loadHist();if(cur!==today()){cur=today();renderAll()}});
 window.macrosTest=t=>analyse(t,false);
 
 /* ---------- start ---------- */
