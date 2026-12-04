@@ -126,6 +126,25 @@ dialog[open]::backdrop{animation:fade .35s ease}
 dialog h3{margin:0 0 14px;font-size:21px}
 dialog label{display:grid;grid-template-columns:1fr 8em;align-items:center;gap:10px;margin-bottom:10px}
 dialog input{height:46px;border-radius:16px;border:0;background:var(--card2);padding:0 14px;font-size:16px;text-align:right}
+dialog{max-height:calc(100dvh - 32px);overflow-y:auto}
+dialog label.wide{grid-template-columns:1fr 11em}
+dialog input[type=text]{text-align:left}
+dialog textarea{display:block;width:100%;min-height:180px;margin:12px 0 4px;border:0;border-radius:18px;background:var(--card2);padding:12px 14px;font:14px/1.45 var(--sans);resize:vertical}
+/* phases: chips to pick what the averages cover */
+.psel{position:relative;display:flex;gap:8px;overflow-x:auto;padding:4px 2px 6px;margin:8px -2px 0;scrollbar-width:none}
+.psel::-webkit-scrollbar{display:none}
+.pc{flex:none;display:flex;align-items:center;gap:8px;height:40px;padding:0 16px;border:0;border-radius:999px;background:var(--card2);color:var(--ink);font-weight:600;font-size:14px;white-space:nowrap;cursor:pointer;transition:background .3s,color .3s,box-shadow .3s,transform .35s var(--spring)}
+.pc:active{transform:scale(.93)}
+.pc i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--x,var(--k));transition:background .3s}
+.pc[aria-pressed=true]{background:var(--grad);color:#fff;box-shadow:0 6px 16px var(--sh)}
+.pc[aria-pressed=true] i{background:#fff}
+.pc.add{background:transparent;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--k) 40%,transparent);color:var(--p)}
+.tsel{margin:0 -2px 12px;padding-top:0}
+.tsel .pc{flex:1;justify-content:center;padding:0 10px}
+.pinfo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:12px 12px 12px 16px;border-radius:22px;background:var(--card2)}
+.pinfo b{display:block;font-family:var(--disp);font-size:17px}
+.pinfo small{display:block;color:var(--mut);font-size:13px}
+.pinfo .lnk{background:var(--card);flex:none}
 /* motion */
 @keyframes inR{from{opacity:0;transform:translateX(56px) scale(.97)}}
 @keyframes inL{from{opacity:0;transform:translateX(-56px) scale(.97)}}
@@ -152,6 +171,8 @@ svg.an rect.b{animation:grow .85s var(--ease) both;animation-delay:calc(var(--i)
 svg.an .ln{animation:draw 1.5s var(--ease) both .3s}
 svg.an circle{animation:pop .45s var(--spring) both;animation-delay:calc(var(--i)*18ms + 500ms)}
 svg.an .goal{animation:fade .7s ease both .7s}
+#avg.an .st{animation:pop .55s var(--spring) both;animation-delay:calc(var(--i,0)*45ms)}
+#pinfo.an>.pinfo{animation:rise .5s var(--ease) both}
 @media(max-width:820px){
  .tabs{display:flex}
  .tog{display:none}
@@ -189,8 +210,11 @@ svg.an .goal{animation:fade .7s ease both .7s}
   <form class="send" id="form"><textarea id="msg" rows="1" placeholder="O que comeste?" aria-label="O que comeste?"></textarea><button class="sendb" id="go" aria-label="Enviar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form>
  </div>
  <aside id="side">
-  <section class="blk" style="--d:0"><h2>Médias</h2><p class="note">Dias completos, sem contar hoje.</p><div class="stats" id="avg"></div>
-   <div class="fig" id="kfig" aria-label="Calorias por dia, últimos 14 dias"><svg id="ksvg"></svg></div></section>
+  <section class="blk" style="--d:0"><h2>Médias</h2>
+   <div class="psel" id="psel" aria-label="Período das médias"></div>
+   <div id="pinfo"></div>
+   <p class="note" id="avgnote">Dias completos, sem contar hoje.</p><div class="stats" id="avg"></div>
+   <div class="fig" id="kfig" aria-label="Calorias por dia"><svg id="ksvg"></svg></div></section>
   <section class="blk" style="--d:1"><h2>Peso da manhã</h2>
    <form class="row" id="wform"><input id="wkg" type="number" step="0.1" min="30" max="250" inputmode="decimal" placeholder="kg"><button class="btn">Guardar peso</button><span class="note" id="wnote"></span></form>
    <div class="stats" id="wstats"></div>
@@ -198,12 +222,13 @@ svg.an .goal{animation:fade .7s ease both .7s}
   <section class="blk" style="--d:2"><h2>Os teus alimentos</h2><p class="note">Quando escreves valores de um rótulo (ex.: <i>leite proteico 170kcal 25g proteína</i>), a app guarda-os aqui e usa-os da próxima vez.</p><div class="chips" id="custom"></div></section>
   <section class="blk" style="--d:3"><h2>Definições</h2>
    <div class="acts"><button class="btn ghost" id="bgoals">Alterar objetivos</button><button class="btn ghost" id="bclear">Limpar dados</button></div>
-   <div class="acts"><button class="btn ghost" id="bexp">Exportar cópia</button><button class="btn ghost" id="bimp">Importar cópia</button><input type="file" id="fimp" accept="application/json,.json" hidden></div>
+   <div class="acts"><button class="btn ghost" id="bexp">Exportar cópia</button><button class="btn ghost" id="bimp">Importar ficheiro</button><button class="btn ghost" id="bpaste">Colar histórico</button><input type="file" id="fimp" accept=".json,.csv,.txt,application/json,text/csv,text/plain" hidden></div>
+   <p class="note" id="impnote"></p>
    <p class="note" style="margin-top:12px">Dados guardados só neste telemóvel. Valores por 100 g das tabelas do INSA e do USDA (arredondados); produtos de marca pesquisados no Open Food Facts.</p></section>
  </aside>
 </main>
 </div>
-<dialog id="dgoals"><form method="dialog"><h3>Objetivos diários</h3>
+<dialog id="dgoals"><form method="dialog"><h3 id="gtitle">Objetivos diários</h3>
  <label>Calorias (kcal)<input id="gk" type="number" inputmode="numeric"></label>
  <label>Proteína (g)<input id="gp" type="number" inputmode="numeric"></label>
  <label>Hidratos (g)<input id="gc" type="number" inputmode="numeric"></label>
@@ -214,6 +239,21 @@ svg.an .goal{animation:fade .7s ease both .7s}
  <div class="acts"><button class="btn ghost" value="day" id="cday">Limpar este dia</button><button class="btn warn" value="all">Limpar tudo (refeições e peso)</button><button class="btn ghost" value="cancel">Cancelar</button></div></form></dialog>
 <dialog id="dimp"><form method="dialog"><h3>Importar cópia</h3><p id="dimptxt"></p>
  <div class="acts"><button class="btn warn" value="ok">Substituir dados</button><button class="btn ghost" value="cancel">Cancelar</button></div></form></dialog>
+<dialog id="dphase"><form method="dialog"><h3 id="phtitle">Nova fase</h3>
+ <div class="psel tsel" id="ptype" data-t="cut"><button type="button" class="pc" data-t="cut" style="--x:var(--c)"><i></i>Cut</button><button type="button" class="pc" data-t="man" style="--x:var(--f)"><i></i>Manutenção</button><button type="button" class="pc" data-t="bulk" style="--x:var(--p)"><i></i>Bulk</button></div>
+ <label class="wide">Nome<input id="pname" type="text" maxlength="24" autocomplete="off" enterkeyhint="done"></label>
+ <label class="wide">Começa a<input id="pstart" type="date"></label>
+ <label>Calorias (kcal)<input id="pk" type="number" inputmode="numeric"></label>
+ <label>Proteína (g)<input id="pp" type="number" inputmode="numeric"></label>
+ <label>Hidratos (g)<input id="pcb" type="number" inputmode="numeric"></label>
+ <label>Gordura (g)<input id="pfa" type="number" inputmode="numeric"></label>
+ <p class="note" id="pnote"></p>
+ <div class="acts"><button class="btn" value="ok">Guardar</button><button class="btn ghost" value="cancel" formnovalidate>Cancelar</button><button class="btn warn" value="del" id="pdel" formnovalidate>Apagar fase</button></div></form></dialog>
+<dialog id="dhist"><form method="dialog"><h3>Importar histórico</h3><p id="dhisttxt"></p>
+ <div class="acts"><button class="btn" value="ok" id="hok">Juntar ao histórico</button><button class="btn ghost" value="cancel">Cancelar</button></div></form></dialog>
+<dialog id="dpaste"><form method="dialog"><h3>Colar histórico</h3><p class="note">Uma linha por dia: data, calorias, proteína, hidratos e gordura. Ex.: <i>14/09/2026 2650 160 300 70</i></p>
+ <textarea id="ptxt" placeholder="14/09/2026 2650 160 300 70" spellcheck="false" autocapitalize="off"></textarea>
+ <div class="acts"><button class="btn" value="ok">Continuar</button><button class="btn ghost" value="cancel">Cancelar</button></div></form></dialog>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -496,16 +536,29 @@ function evaluate(m,before,g,h,rows){
  return{score,text:t1+' '+t2}}
 
 /* ---------- state ---------- */
-let S={goals:{kcal:2850,p:160,c:395,f:70},days:{},weights:[],custom:{}};
-let cur=today(),busy=false,shown={},animK=true,animW=true;
+let S={goals:{kcal:2850,p:160,c:395,f:70},days:{},weights:[],custom:{},phases:[]};
+let cur=today(),busy=false,shown={},animK=true,animW=true,avgSel=null;
 const LS='macros-app-v1';
-const load=()=>{try{const v=JSON.parse(localStorage.getItem(LS)||'null');if(v)S=Object.assign(S,v);S.custom=S.custom||{}}catch(e){}};
+const load=()=>{try{const v=JSON.parse(localStorage.getItem(LS)||'null');if(v)S=Object.assign(S,v);S.custom=S.custom||{};S.phases=S.phases||[]}catch(e){}};
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 const day=k=>S.days[k]||(S.days[k]={log:[]});
 const meals=k=>(S.days[k]?.log||[]).filter(e=>e.k==='m'&&!e.del);
 function sumRows(rows){const t={kcal:0,p:0,c:0,f:0};rows.forEach(i=>{if(!i.unk)MAC.forEach(([x])=>t[x]+=+i[x]||0)});return t}
 function totals(k){const t={kcal:0,p:0,c:0,f:0};meals(k).forEach(m=>{const s=sumRows(m.items);MAC.forEach(([x])=>t[x]+=s[x])});return t}
 const logged=()=>Object.keys(S.days).filter(k=>meals(k).length).sort();
+
+/* ---------- phases: cut / maintenance / bulk, each with its own goals ----------
+   A phase runs from its start day until the day before the next phase starts. */
+const TY={cut:['Cut','c'],man:['Manutenção','f'],bulk:['Bulk','p']};
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const lab=k=>{const d=parseKey(k);return d.getDate()+' '+MES[d.getMonth()]};
+const addDays=(k,n)=>{const d=parseKey(k);d.setDate(d.getDate()+n);return keyOf(d)};
+const dayDiff=(a,b)=>Math.round((parseKey(b)-parseKey(a))/864e5);
+const validKey=k=>/^\d{4}-\d{2}-\d{2}$/.test(k)&&keyOf(parseKey(k))===k;
+const phases=()=>[...S.phases].sort((a,b)=>a.start<b.start?-1:a.start>b.start?1:0);
+function phaseOf(k){let r=null;for(const p of phases())if(p.start<=k)r=p;return r}
+function phaseEnd(p){const n=phases().find(x=>x.start>p.start);return n?addDays(n.start,-1):null}
+const goalsFor=k=>phaseOf(k)?.goals||S.goals;
 
 /* ---------- motion helpers ---------- */
 function animate(el,extra){el.classList.remove('an','slide');void el.offsetWidth;el.classList.add('an');if(extra)el.classList.add(extra);clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('an','slide'),1700)}
@@ -515,7 +568,7 @@ function tween(el,to,d=0){const from=el._v??0;el._v=to;if(RM.matches||from===to)
 
 /* ---------- chat render ---------- */
 $('meters').innerHTML=MAC.map(([x,l,c],j)=>`<div class="m" style="--x:var(--${c});--j:${j}"><b>${l}</b><div class="num"><span id="mv-${x}">0</span><small id="mg-${x}"></small></div><div class="bar"><i id="mb-${x}"></i></div><b class="left" id="ml-${x}"></b></div>`).join('');
-function meters(){const t=totals(cur),g=S.goals;
+function meters(){const t=totals(cur),g=goalsFor(cur);
  MAC.forEach(([x,,,u])=>{const left=g[x]-t[x],uu=x==='kcal'?'':u,l=$('ml-'+x);
   tween($('mv-'+x),Math.round(t[x]));$('mg-'+x).textContent='/'+fmt(g[x])+(x==='kcal'?'':' g');
   $('mb-'+x).style.width=Math.min(g[x]?t[x]/g[x]*100:0,100)+'%';
@@ -523,7 +576,7 @@ function meters(){const t=totals(cur),g=S.goals;
 function mealCard(e,idx,cls,st){const t=sumRows(e.items);
  const rows=e.items.map(i=>i.unk?`<tr class="unk"><td>${esc(i.name)}<span class="src">sem dados</span></td><td>—</td><td>—</td><td>—</td><td>—</td></tr>`:`<tr><td>${esc(i.name)}${i.src?`<span class="src">${esc(i.src)}</span>`:''}</td><td>${fmt(+i.kcal||0)}</td><td>${fmt(+i.p||0,1)} g</td><td>${fmt(+i.c||0,1)} g</td><td>${fmt(+i.f||0,1)} g</td></tr>`).join('');
  const sc=Number(e.score),col=sc>=8?'k':sc>=5?'c':'p',ok=e.items.some(i=>!i.unk);
- return `<div class="a${e.del?' del':''}${cls}"${st}><time>${hm(e.ts)}${e.del?' · removida':''}</time>
+ return `<div class="a${e.del?' del':''}${cls}"${st}><time>${e.imp?'Total importado':hm(e.ts)}${e.del?' · removida':''}</time>
  ${e.items.length?`<div class="scroll"><table><thead><tr><th>Alimento</th><th>kcal</th><th>Prot.</th><th>Hidr.</th><th>Gord.</th></tr></thead><tbody>${rows}${e.items.length>1?`<tr class="tot"><td>Total</td><td>${fmt(t.kcal)}</td><td>${fmt(t.p,1)} g</td><td>${fmt(t.c,1)} g</td><td>${fmt(t.f,1)} g</td></tr>`:''}</tbody></table></div>`:''}
  ${e.reply?`<p>${esc(e.reply)}</p>`:''}
  ${e.score!=null&&ok?`<div class="eval" style="--x:var(--${col})"><b>${esc(e.score)}/10</b> ${esc(e.eval)}</div>`:''}
@@ -540,21 +593,47 @@ function header(){const t=today(),d=parseKey(cur),first=logged()[0];
  $('next').disabled=cur>=t}
 
 /* ---------- side render ---------- */
-function avgOver(n){const t0=today(),ks=logged().filter(k=>k!==t0&&(new Date()-parseKey(k))/864e5<n+1);if(!ks.length)return null;
- const a={kcal:0,p:0,c:0,f:0};ks.forEach(k=>{const t=totals(k);MAC.forEach(([x])=>a[x]+=t[x])});MAC.forEach(([x])=>a[x]/=ks.length);a.n=ks.length;
- a.hit=ks.filter(k=>Math.abs(totals(k).kcal-S.goals.kcal)<=S.goals.kcal*.1).length;return a}
-function renderAvg(){const a7=avgOver(7),a30=avgOver(30);
- if(!a7&&!a30){$('avg').innerHTML='<p class="note">As médias aparecem depois do primeiro dia completo.</p>';return}
- const a=a7||a30,L=a7?'7 d':'30 d';
- $('avg').innerHTML=[['kcal','Calorias/dia, 7 d',a7?.kcal,' kcal'],['kcal','Calorias/dia, 30 d',a30?.kcal,' kcal'],['p','Proteína/dia, '+L,a.p,' g'],['c','Hidratos/dia, '+L,a.c,' g'],['f','Gordura/dia, '+L,a.f,' g']].filter(r=>r[2]!=null).map(([x,l,v,u],i)=>`<div class="st" style="--i:${i}"><b>${l}</b><span class="num" style="color:var(--${x==='kcal'?'k':x})">${fmt(v)}</span><small>${u} · ${fmt(v/S.goals[x]*100)}%</small></div>`).join('')+`<div class="st" style="--i:5"><b>Dias na meta ±10%</b><span class="num">${a.hit}/${a.n}</span><small> últimos ${L}</small></div>`}
+/* what the averages cover: 'all' or a phase id (default: the phase running today) */
+function selKey(){if(avgSel==='all')return'all';if(avgSel&&S.phases.some(p=>p.id===avgSel))return avgSel;const c=phaseOf(today());return c?c.id:'all'}
+function selRange(sel){if(sel==='all')return{from:logged()[0]||today(),to:today()};const p=S.phases.find(x=>x.id===sel);return{from:p.start,to:phaseEnd(p)||today(),p}}
+function centerSel(){const s=$('psel'),b=s.querySelector('[aria-pressed=true]');if(b&&s.clientWidth)s.scrollLeft=Math.max(0,b.offsetLeft-(s.clientWidth-b.offsetWidth)/2)}
+function renderPsel(sel){
+ $('psel').innerHTML=`<button class="pc" data-sel="all" aria-pressed="${sel==='all'}">Tudo</button>`+phases().map(p=>`<button class="pc" data-sel="${esc(p.id)}" style="--x:var(--${TY[p.type][1]})" aria-pressed="${sel===p.id}"><i></i>${esc(p.name)}</button>`).join('')+`<button class="pc add" data-sel="new">+ Nova fase</button>`;
+ centerSel()}
+function renderAvg(){const sel=selKey(),r=selRange(sel),p=r.p,t0=today();renderPsel(sel);
+ if(p){const end=phaseEnd(p),n=dayDiff(p.start,end||t0)+1,g=p.goals;
+  $('pinfo').innerHTML=`<div class="pinfo"><div><b>${esc(p.name)}</b><small>${lab(p.start)} → ${end?lab(end)+' · '+n+' dias':'hoje · dia '+n}</small><small>Meta ${fmt(g.kcal)} kcal · P ${fmt(g.p)} · H ${fmt(g.c)} · G ${fmt(g.f)}</small></div><button class="lnk" data-pedit="${esc(p.id)}">Editar</button></div>`}
+ else $('pinfo').innerHTML='';
+ const ks=logged().filter(k=>k!==t0&&k>=r.from&&k<=r.to);
+ $('avgnote').textContent=!ks.length?(p?'Ainda não há dias completos nesta fase.':'As médias aparecem depois do primeiro dia completo.'):(p?'Dias completos desta fase, sem contar hoje.':'Todos os dias registados, sem contar hoje.');
+ if(!ks.length){$('avg').innerHTML='';return}
+ // average intake against the average goal of those days (goals differ between phases)
+ const a={kcal:0,p:0,c:0,f:0},g={kcal:0,p:0,c:0,f:0};
+ ks.forEach(k=>{const t=totals(k),gg=goalsFor(k);MAC.forEach(([x])=>{a[x]+=t[x]/ks.length;g[x]+=gg[x]/ks.length})});
+ const hit=ks.filter(k=>{const gk=goalsFor(k).kcal;return Math.abs(totals(k).kcal-gk)<=gk*.1}).length;
+ const span=dayDiff(r.from,r.to<t0?r.to:addDays(t0,-1))+1;
+ const cells=MAC.map(([x,l])=>[l+'/dia',fmt(a[x]),(x==='kcal'?' kcal':' g')+' · '+fmt(g[x]?a[x]/g[x]*100:0)+'%',x==='kcal'?'k':x]);
+ if(!p){const k7=ks.filter(k=>dayDiff(k,t0)<=7);if(k7.length&&k7.length<ks.length)cells.splice(1,0,['Calorias/dia, 7 d',fmt(k7.reduce((s,k)=>s+totals(k).kcal,0)/k7.length),' kcal','k'])}
+ cells.push(['Dias registados',ks.length,span>ks.length?' de '+span:'',null],['Dias na meta ±10%',hit+'/'+ks.length,'',null]);
+ const w=(p?S.weights.filter(x=>x.d>=r.from&&x.d<=r.to):[...S.weights]).sort((a,b)=>a.d<b.d?-1:1);
+ if(w.length>1){const dv=w.at(-1).kg-w[0].kg;cells.push(['Peso',(dv>0?'+':'')+fmt(dv,1),' kg · '+fmt(w[0].kg,1)+' → '+fmt(w.at(-1).kg,1),null])}
+ $('avg').innerHTML=cells.map(([l,v,u,c],i)=>`<div class="st" style="--i:${i}"><b>${l}</b><span class="num"${c?` style="color:var(--${c})"`:''}>${v}</span><small>${u}</small></div>`).join('')}
+/* daily kcal over the chosen period: bars take the phase colour, the dashed goal steps between phases */
 function drawK(){const s=$('ksvg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;s._w=W;s._h=H;
- const N=W<520?10:14,ks=[];for(let i=N-1;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);ks.push(keyOf(d))}
- const v=ks.map(k=>totals(k).kcal),g=S.goals.kcal,mx=Math.max(g*1.15,...v),L=46,R=14,T=18,B=30,bw=(W-L-R)/N,y=x=>T+(H-T-B)*(1-x/mx);
+ const r=selRange(selKey()),t0=today(),ks=[];for(let k=r.from;k<=r.to;k=addDays(k,1))ks.push(k);
+ if(ks.length>150)ks.splice(0,ks.length-150);if(!ks.length)ks.push(t0);
+ const N=Math.max(ks.length,7),v=ks.map(k=>totals(k).kcal),gs=ks.map(k=>goalsFor(k).kcal),mx=Math.max(...gs.map(g=>g*1.15),...v);
+ const L=46,R=14,T=18,B=30,bw=(W-L-R)/N,y=x=>T+(H-T-B)*(1-x/mx),dl=Math.min(1,28/N),xe=L+ks.length*bw;
+ const every=Math.max(1,Math.ceil(ks.length/Math.max(2,Math.floor((W-L-R)/52))));
  let o='';[0,.5,1].forEach(f=>{const val=Math.round(mx*f/500)*500;o+=`<line x1="${L}" x2="${W-R}" y1="${y(val)}" y2="${y(val)}" stroke="var(--line)"/><text x="${L-8}" y="${y(val)+4}" text-anchor="end">${val}</text>`});
- v.forEach((x,i)=>{const h=y(0)-y(x),cx=L+i*bw,w=bw*.62;o+=`<rect class="b" style="--i:${i}" x="${cx+(bw-w)/2}" y="${y(x)}" width="${w}" height="${Math.max(h,0)}" rx="${Math.min(w/2,8)}" fill="${x>g*1.1?'var(--c)':'var(--k)'}" opacity="${ks[i]===cur?1:.78}"/>`;
-  if(i%(W<520?2:1)===0||i===N-1)o+=`<text x="${cx+bw/2}" y="${H-9}" text-anchor="middle">${parseKey(ks[i]).getDate()}</text>`});
- o+=`<g class="goal"><line x1="${L}" x2="${W-R}" y1="${y(g)}" y2="${y(g)}" stroke="var(--ink)" stroke-dasharray="5 5" stroke-linecap="round"/><text x="${W-R}" y="${y(g)-7}" text-anchor="end" style="fill:var(--ink)">meta ${g}</text></g>`;
- s.classList.toggle('an',animK);animK=false;s.innerHTML=o}
+ v.forEach((x,i)=>{const h=y(0)-y(x),cx=L+i*bw,w=bw*(N>40?.72:.62),ph=phaseOf(ks[i]);
+  o+=`<rect class="b" style="--i:${(i*dl).toFixed(2)}" x="${cx+(bw-w)/2}" y="${y(x)}" width="${w}" height="${Math.max(h,0)}" rx="${Math.min(w/2,8)}" fill="var(--${ph?TY[ph.type][1]:'k'})" opacity="${ks[i]===cur?1:ks[i]===t0?.5:.8}"/>`;
+  if(i%every===0){const d=parseKey(ks[i]);o+=`<text x="${cx+bw/2}" y="${H-9}" text-anchor="middle">${d.getDate()}/${d.getMonth()+1}</text>`}});
+ const done=ks.filter(k=>k!==t0&&meals(k).length),av=done.length?done.reduce((a,k)=>a+totals(k).kcal,0)/done.length:null;
+ if(av!=null)o+=`<g class="goal"><line x1="${L}" x2="${xe}" y1="${y(av)}" y2="${y(av)}" stroke="var(--ink)" stroke-opacity=".55" stroke-width="2" stroke-dasharray="1.5 4" stroke-linecap="round"/><text x="${L+6}" y="${y(av)+17}" style="fill:var(--ink)">média ${fmt(av)}</text></g>`;
+ o+=`<g class="goal"><polyline points="${gs.map((g,i)=>`${L+i*bw},${y(g)} ${L+(i+1)*bw},${y(g)}`).join(' ')}" fill="none" stroke="var(--ink)" stroke-dasharray="5 5" stroke-linecap="round"/><text x="${xe}" y="${y(gs.at(-1))-7}" text-anchor="end" style="fill:var(--ink)">meta ${fmt(gs.at(-1))}</text></g>`;
+ s.classList.toggle('an',animK);animK=false;s.innerHTML=o;
+ $('kfig').setAttribute('aria-label','Calorias por dia: '+(r.p?r.p.name:'todos os dias'))}
 function drawW(){const s=$('wsvg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;s._w=W;s._h=H;const w=[...S.weights].sort((a,b)=>a.d<b.d?-1:1);
  s.classList.toggle('an',animW);animW=false;
  if(w.length<2){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle">${w.length?'Regista mais um dia para ver a linha':'Ainda sem pesagens'}</text>`;return}
@@ -582,7 +661,7 @@ const roK=new ResizeObserver(()=>{const s=$('ksvg');if(s.clientWidth!==s._w||s.c
 const roW=new ResizeObserver(()=>{const s=$('wsvg');if(s.clientWidth!==s._w||s.clientHeight!==s._h)drawW()});roW.observe($('wfig'));
 
 /* ---------- opening the panels ---------- */
-function openSide(){animK=animW=true;animate($('side'));drawK();drawW()}
+function openSide(){animK=animW=true;animate($('side'));centerSel();drawK();drawW()}
 function openChat(){MAC.forEach(([x])=>$('mv-'+x)._v=0);meters();animate($('chat'),'slide')}
 function showTab(side){const m=$('main');if(m.classList.contains('show-side')===side)return;
  m.classList.toggle('show-side',side);m.classList.remove('side-off');$('tabs').classList.toggle('r',side);
@@ -596,7 +675,7 @@ async function send(text){
  d.log.push({k:'u',t:text,ts:Date.now()});busy=true;$('go').disabled=true;renderLog();
  try{const before=totals(cur);const[r]=await Promise.all([analyse(text,navigator.onLine!==false),sleep(450)]);
   if(!r.rows.length)d.log.push({k:'m',ts:Date.now(),items:[],reply:'Não encontrei alimentos nessa mensagem. Escreve alimentos e quantidades, por exemplo «150g frango 200g arroz».'});
-  else{const m=sumRows(r.rows),now=new Date(),ev=evaluate(m,before,S.goals,cur===today()?now.getHours()+now.getMinutes()/60:null,r.rows);
+  else{const m=sumRows(r.rows),now=new Date(),ev=evaluate(m,before,goalsFor(cur),cur===today()?now.getHours()+now.getMinutes()/60:null,r.rows);
    d.log.push({k:'m',ts:Date.now(),text,items:r.rows,score:r.rows.some(x=>!x.unk)?ev.score:null,eval:ev.text,notes:r.notes})}
  }catch(err){d.log.push({k:'m',ts:Date.now(),items:[],reply:'Algo correu mal a calcular. Tenta outra vez.'})}
  busy=false;$('go').disabled=false;save();renderAll()}
@@ -605,12 +684,83 @@ async function send(text){
 async function exportData(){const name='macros-'+today()+'.json',json=JSON.stringify({app:'macros',v:1,exported:new Date().toISOString(),data:S}),blob=new Blob([json],{type:'application/json'});
  try{const file=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Cópia do Macros'});return}}catch(e){if(e&&e.name==='AbortError')return}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
-let pending=null;
-$('fimp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
- try{const j=JSON.parse(await f.text()),d=j&&j.data;if(!d||typeof d.days!=='object')throw 0;pending=d;
-  const n=Object.keys(d.days).length;$('dimptxt').textContent=`A cópia tem ${n} ${n===1?'dia':'dias'} e ${(d.weights||[]).length} pesagens. Os dados atuais deste telemóvel são substituídos.`;$('dimp').showModal()}
- catch(err){pending=null;$('dimptxt').textContent='Este ficheiro não é uma cópia do Macros.';$('dimp').showModal()}});
-$('dimp').addEventListener('close',()=>{if($('dimp').returnValue==='ok'&&pending){S={goals:pending.goals||S.goals,days:pending.days,weights:pending.weights||[],custom:pending.custom||{}};shown={};save();renderAll()}pending=null});
+const openDlg=id=>{$(id).returnValue='';$(id).showModal()};
+/* act on the button that was pressed, straight from the form's submit, instead of waiting for the dialog's close event.
+   check(v) may return a message to keep the dialog open. */
+const onDlg=(id,fn,check)=>$(id).querySelector('form').addEventListener('submit',e=>{const v=e.submitter?.value||'ok';e.preventDefault();
+ const err=check&&check(v);if(err)return;$(id).close(v);fn(v)});
+let pending=null,pendingH=null;
+/* history: a full backup (replaces), a history file {days:[{d,kcal,p,c,f}],phases,weights}, or plain lines «date kcal p c f» */
+function parseHistory(txt){txt=String(txt||'').trim();
+ if(txt.startsWith('{')){const j=JSON.parse(txt);if(j.data&&typeof j.data.days==='object')return{backup:j.data};
+  if(Array.isArray(j.days))return{days:j.days,phases:j.phases||[],weights:j.weights||[]};throw 0}
+ const days=[],y0=new Date().getFullYear(),t0=today();
+ for(const line of txt.split(/\r?\n/)){
+  const m=line.match(/(\d{4})-(\d{1,2})-(\d{1,2})|(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{2,4}))?/);if(!m)continue;
+  let y,mo,d;if(m[1]){y=+m[1];mo=+m[2];d=+m[3]}else{d=+m[4];mo=+m[5];y=m[6]?(m[6].length===2?2000+ +m[6]:+m[6]):y0}
+  let k=y+'-'+pad(mo)+'-'+pad(d);if(!m[1]&&!m[6]&&k>t0)k=(y-1)+'-'+pad(mo)+'-'+pad(d);
+  const nums=(line.slice(m.index+m[0].length).match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>+x.replace(',','.'));
+  if(nums.length>=4)days.push({d:k,kcal:nums[0],p:nums[1],c:nums[2],f:nums[3]})}
+ return{days,phases:[],weights:[]}}
+function importText(txt){let h=null;try{h=parseHistory(txt)}catch(e){}
+ if(h&&h.backup){pending=h.backup;const n=Object.keys(pending.days).length;
+  $('dimptxt').textContent=`A cópia tem ${n} ${n===1?'dia':'dias'} e ${(pending.weights||[]).length} pesagens. Os dados atuais deste telemóvel são substituídos.`;openDlg('dimp');return}
+ const t0=today(),days=(h?.days||[]).filter(r=>r&&validKey(r.d)&&r.d<=t0&&+r.kcal>0),ph=(h?.phases||[]).filter(p=>p&&validKey(p.start)&&p.start<=t0),ws=(h?.weights||[]).filter(w=>w&&validKey(w.d)&&+w.kg>20);
+ pendingH=days.length||ph.length?{days,phases:ph,weights:ws}:null;$('hok').hidden=!pendingH;
+ if(!pendingH)$('dhisttxt').textContent='Não encontrei dias aqui. Cada linha precisa de uma data e de quatro números: calorias, proteína, hidratos e gordura.';
+ else{const ds=days.map(r=>r.d).sort(),own=days.filter(r=>(S.days[r.d]?.log||[]).some(e=>e.k==='m'&&!e.imp)).length,bits=[];
+  if(days.length)bits.push(`${days.length} ${days.length===1?'dia':'dias'} (${lab(ds[0])} a ${lab(ds.at(-1))})`);
+  if(ph.length)bits.push(`${ph.length} ${ph.length===1?'fase':'fases'}`);if(ws.length)bits.push(`${ws.length} pesagens`);
+  $('dhisttxt').textContent='Encontrei '+bits.join(', ').replace(/, ([^,]*)$/,' e $1')+'. '+(own?`${own} desses dias já têm refeições nesta app e ficam como estão. `:'')+'O resto dos teus dados não muda.'}
+ openDlg('dhist')}
+function mergeHistory(h){let add=0,skip=0,ph=0;
+ for(const r of h.days){const k=r.d;if((S.days[k]?.log||[]).some(e=>e.k==='m'&&!e.imp)){skip++;continue}
+  S.days[k]={log:[{k:'m',imp:true,ts:parseKey(k).getTime()+12*36e5,items:[{name:'Total do dia',kcal:+r.kcal||0,p:+r.p||0,c:+r.c||0,f:+r.f||0}]}]};add++}
+ for(const p of h.phases){if(S.phases.some(x=>x.start===p.start))continue;const t=TY[p.type]?p.type:'cut',g=p.goals||S.goals;
+  S.phases.push({id:'f'+Date.now().toString(36)+ph,type:t,name:String(p.name||TY[t][0]).slice(0,24),start:p.start,goals:{kcal:+g.kcal||S.goals.kcal,p:+g.p||S.goals.p,c:+g.c||S.goals.c,f:+g.f||S.goals.f}});ph++}
+ for(const w of h.weights)if(!S.weights.some(x=>x.d===w.d))S.weights.push({d:w.d,kg:+w.kg});
+ return{add,skip,ph}}
+$('fimp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)importText(await f.text())});
+$('bpaste').onclick=()=>{$('ptxt').value='';openDlg('dpaste')};
+onDlg('dpaste',v=>{if(v==='ok')importText($('ptxt').value)});
+onDlg('dhist',v=>{if(v==='ok'&&pendingH){const r=mergeHistory(pendingH);avgSel='all';shown={};save();renderAll();
+  $('impnote').textContent=`Importados ${r.add} ${r.add===1?'dia':'dias'}`+(r.ph?` e ${r.ph} ${r.ph===1?'fase':'fases'}`:'')+(r.skip?`. ${r.skip} dias já tinham refeições e ficaram como estavam`:'')+'.'}pendingH=null});
+onDlg('dimp',v=>{if(v==='ok'&&pending){S={goals:pending.goals||S.goals,days:pending.days,weights:pending.weights||[],custom:pending.custom||{},phases:pending.phases||[]};avgSel=null;shown={};save();renderAll()}pending=null});
+
+/* ---------- phase dialog ---------- */
+let editing=null,nameTouched=false;
+const PF=[['pk','kcal'],['pp','p'],['pcb','c'],['pfa','f']];
+const autoName=t=>{const n=S.phases.filter(p=>p.type===t&&p!==editing).length;return TY[t][0]+(n?' '+(n+1)+'.0':'')};
+function setType(t){$('ptype').dataset.t=t;$('ptype').querySelectorAll('.pc').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));if(!nameTouched)$('pname').value=autoName(t)}
+function phNote(){const n=$('pnote'),st=$('pstart').value;n.classList.remove('over');if(!validKey(st)){n.textContent='';return}
+ const os=phases().filter(p=>p!==editing),prev=[...os].reverse().find(p=>p.start<st),next=os.find(p=>p.start>st),t=[];
+ if(prev)t.push(`«${prev.name}» termina a ${lab(addDays(st,-1))}.`);
+ if(next)t.push(`Esta fase vai até ${lab(addDays(next.start,-1))}, quando começa «${next.name}».`);
+ n.textContent=t.join(' ')}
+function openPhase(p){editing=p||null;nameTouched=!!p;const g=p?p.goals:goalsFor(today()),c=phaseOf(today());
+ $('phtitle').textContent=p?'Editar fase':'Nova fase';$('pdel').hidden=!p;
+ $('pstart').max=today();$('pstart').value=p?p.start:today();
+ setType(p?p.type:c?{cut:'man',man:'bulk',bulk:'cut'}[c.type]:'cut');if(p)$('pname').value=p.name;
+ PF.forEach(([i,x])=>$(i).value=g[x]);phNote();openDlg('dphase')}
+function phaseForm(){const t=$('ptype').dataset.t,start=$('pstart').value,name=$('pname').value.trim()||autoName(t),g={};
+ PF.forEach(([i,x])=>g[x]=+$(i).value);
+ if(!validKey(start))return{err:'Escolhe o dia em que a fase começa.'};
+ if(start>today())return{err:'A fase não pode começar no futuro.'};
+ if(S.phases.some(p=>p!==editing&&p.start===start))return{err:'Já há uma fase a começar nesse dia.'};
+ if(Object.values(g).some(x=>!(x>0)))return{err:'Preenche as quatro metas.'};
+ return{p:{type:t,name:name.slice(0,24),start,goals:g}}}
+$('ptype').addEventListener('click',e=>{const b=e.target.closest('.pc');if(b)setType(b.dataset.t)});
+$('pname').addEventListener('input',()=>nameTouched=true);
+$('pstart').addEventListener('input',phNote);
+onDlg('dphase',r=>{
+ if(r==='del'&&editing){S.phases=S.phases.filter(p=>p!==editing);avgSel=null}
+ else if(r==='ok'){const v=phaseForm();if(editing)Object.assign(editing,v.p);else{const id='f'+Date.now().toString(36);S.phases.push({id,...v.p});avgSel=id}}
+ else return;
+ editing=null;save();renderAll();animate($('avg'));animate($('pinfo'));animK=true;drawK()},
+ r=>{if(r!=='ok')return null;const v=phaseForm();if(v.err){$('pnote').textContent=v.err;$('pnote').classList.add('over')}return v.err});
+$('psel').addEventListener('click',e=>{const b=e.target.closest('.pc');if(!b)return;if(b.dataset.sel==='new'){openPhase();return}
+ if(b.dataset.sel===selKey())return;avgSel=b.dataset.sel;renderAvg();animate($('avg'));animate($('pinfo'));animK=true;drawK()});
+$('pinfo').addEventListener('click',e=>{const b=e.target.closest('[data-pedit]');if(b)openPhase(S.phases.find(p=>p.id===b.dataset.pedit))});
 
 /* ---------- events ---------- */
 $('form').addEventListener('submit',e=>{e.preventDefault();const v=$('msg').value;$('msg').value='';$('msg').style.height='';send(v)});
@@ -628,11 +778,13 @@ $('wform').addEventListener('submit',e=>{e.preventDefault();const v=parseFloat(S
  const k=today();S.weights=S.weights.filter(x=>x.d!==k).concat({d:k,kg:v});$('wkg').value='';save();renderW();animW=true;drawW()});
 const gsum=()=>{const s=4*(+$('gp').value||0)+4*(+$('gc').value||0)+9*(+$('gf').value||0);$('gsum').textContent='As macros somam '+fmt(s)+' kcal (4/4/9).'};
 ['gp','gc','gf'].forEach(i=>$(i).addEventListener('input',gsum));
-$('bgoals').onclick=()=>{const g=S.goals;$('gk').value=g.kcal;$('gp').value=g.p;$('gc').value=g.c;$('gf').value=g.f;gsum();$('dgoals').showModal()};
-$('dgoals').addEventListener('close',()=>{if($('dgoals').returnValue!=='ok')return;const n=['gk','gp','gc','gf'].map(i=>+$(i).value);if(n.some(x=>!(x>0)))return;
- S.goals={kcal:n[0],p:n[1],c:n[2],f:n[3]};save();renderAll()});
+// goals belong to the phase running today; with no phases they are the app-wide goals
+$('bgoals').onclick=()=>{const p=phaseOf(today()),g=goalsFor(today());$('gtitle').textContent=p?'Objetivos · '+p.name:'Objetivos diários';
+ $('gk').value=g.kcal;$('gp').value=g.p;$('gc').value=g.c;$('gf').value=g.f;gsum();openDlg('dgoals')};
+onDlg('dgoals',v=>{if(v!=='ok')return;const n=['gk','gp','gc','gf'].map(i=>+$(i).value);if(n.some(x=>!(x>0)))return;
+ const g={kcal:n[0],p:n[1],c:n[2],f:n[3]},p=phaseOf(today());if(p)p.goals=g;else S.goals=g;save();renderAll()});
 $('bclear').onclick=()=>{$('cday').textContent='Limpar só '+(cur===today()?'hoje':cur);$('dclear').showModal()};
-$('dclear').addEventListener('close',()=>{const v=$('dclear').returnValue;
+onDlg('dclear',v=>{
  if(v==='day')delete S.days[cur];else if(v==='all'){S.days={};S.weights=[]}else return;
  save();renderAll()});
 $('bexp').onclick=exportData;$('bimp').onclick=()=>$('fimp').click();
