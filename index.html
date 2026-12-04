@@ -144,6 +144,14 @@ dialog textarea{display:block;width:100%;min-height:180px;margin:12px 0 4px;bord
 .pinfo b{display:block;font-family:var(--disp);font-size:17px}
 .pinfo small{display:block;color:var(--mut);font-size:13px}
 .pinfo .lnk{background:var(--card);flex:none}
+/* history waiting to be imported with a code */
+.hban{display:flex;align-items:center;gap:8px;margin-top:12px;padding:10px 8px 10px 18px;border-radius:24px;background:var(--card);box-shadow:0 8px 30px var(--sh),inset 0 0 0 1.5px color-mix(in srgb,var(--k) 35%,transparent);animation:rise .6s var(--ease) both .3s}
+.hban[hidden]{display:none}
+.hban div{flex:1}
+.hban b{display:block;font-family:var(--disp)}
+.hban small{display:block;color:var(--mut);font-size:13px}
+.hban .btn{height:44px;padding:0 18px}
+#hcode{width:100%;text-align:center;letter-spacing:.12em;font-weight:700;text-transform:uppercase;margin:6px 0 2px}
 /* saved meals */
 .mform{display:grid;gap:10px;margin-top:12px}
 .mform input,.mform textarea{width:100%;border:0;background:var(--card2);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:16px/1.45 var(--sans);transition:box-shadow .3s}
@@ -225,6 +233,7 @@ svg.an .goal{animation:fade .7s ease both .7s}
 <main id="main">
  <div class="pane" id="chat">
   <div class="meters" id="meters"></div>
+  <div class="hban" id="hban" hidden><div><b>O teu diário (<span id="hn">81</span> dias)</b><small>Está pronto a importar. Precisas do código.</small></div><button class="btn" id="hgo">Importar</button><button class="ib" id="hx" aria-label="Agora não">×</button></div>
   <div id="log"></div>
   <form class="send" id="form"><textarea id="msg" rows="1" placeholder="O que comeste?" aria-label="O que comeste?"></textarea><button class="sendb" id="go" aria-label="Enviar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form>
  </div>
@@ -241,7 +250,7 @@ svg.an .goal{animation:fade .7s ease both .7s}
   <section class="blk" style="--d:2"><h2>Os teus alimentos</h2><p class="note">Quando escreves valores de um rótulo (ex.: <i>leite proteico 170kcal 25g proteína</i>), a app guarda-os aqui e usa-os da próxima vez.</p><div class="chips" id="custom"></div></section>
   <section class="blk" style="--d:3"><h2>Definições</h2>
    <div class="acts"><button class="btn ghost" id="bgoals">Alterar objetivos</button><button class="btn ghost" id="bclear">Limpar dados</button></div>
-   <div class="acts"><button class="btn ghost" id="bexp">Exportar cópia</button><button class="btn ghost" id="bimp">Importar ficheiro</button><button class="btn ghost" id="bpaste">Colar histórico</button><input type="file" id="fimp" accept=".json,.csv,.txt,application/json,text/csv,text/plain" hidden></div>
+   <div class="acts"><button class="btn ghost" id="bexp">Exportar cópia</button><button class="btn ghost" id="bimp">Importar ficheiro</button><button class="btn ghost" id="bpaste">Colar histórico</button><button class="btn ghost" id="bcode" hidden>Importar com código</button><input type="file" id="fimp" accept=".json,.csv,.txt,application/json,text/csv,text/plain" hidden></div>
    <p class="note" id="impnote"></p>
    <p class="note" style="margin-top:12px">Dados guardados só neste telemóvel. Valores por 100 g das tabelas do INSA e do USDA (arredondados); produtos de marca pesquisados no Open Food Facts.</p></section>
  </aside>
@@ -280,6 +289,10 @@ svg.an .goal{animation:fade .7s ease both .7s}
  <label>Gordura (g)<input id="pfa" type="number" inputmode="numeric"></label>
  <p class="note" id="pnote"></p>
  <div class="acts"><button class="btn" value="ok">Guardar</button><button class="btn ghost" value="cancel" formnovalidate>Cancelar</button><button class="btn warn" value="del" id="pdel" formnovalidate>Apagar fase</button></div></form></dialog>
+<dialog id="dcode"><form method="dialog"><h3>Importar o teu diário</h3><p class="note">Escreve o código que recebeste (12 letras e números).</p>
+ <input id="hcode" type="text" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX" aria-label="Código">
+ <p class="note" id="hnote"></p>
+ <div class="acts"><button class="btn" value="ok" id="hok2">Importar</button><button class="btn ghost" value="cancel" formnovalidate>Cancelar</button></div></form></dialog>
 <dialog id="dhist"><form method="dialog"><h3>Importar histórico</h3><p id="dhisttxt"></p>
  <div class="acts"><button class="btn" value="ok" id="hok">Juntar ao histórico</button><button class="btn ghost" value="cancel">Cancelar</button></div></form></dialog>
 <dialog id="dpaste"><form method="dialog"><h3>Colar histórico</h3><p class="note">Uma linha por dia: data, calorias, proteína, hidratos e gordura. Ex.: <i>14/09/2026 2650 160 300 70</i></p>
@@ -648,7 +661,7 @@ function renderLog(){const log=S.days[cur]?.log||[],n=log.length,seen=shown[cur]
  requestAnimationFrame(()=>$('log').scrollTo({top:1e9,behavior:RM.matches?'auto':'smooth'}))}
 function header(){const t=today(),d=parseKey(cur),first=logged()[0];
  const n=first?Math.round((d-parseKey(first))/864e5)+1:1;
- $('dlabel').textContent=(cur===t?'Hoje':d.toLocaleDateString('pt-PT',{weekday:'short',day:'numeric',month:'short'}))+' · Dia '+Math.max(n,1);
+ $('dlabel').textContent=(cur===t?'Hoje':d.toLocaleDateString('pt-PT',{weekday:'short',day:'numeric',month:'short'}))+(n>=1?' · Dia '+n:'');
  $('next').disabled=cur>=t}
 
 /* ---------- side render ---------- */
@@ -787,11 +800,13 @@ function importText(txt){let h=null;try{h=parseHistory(txt)}catch(e){}
  else{const ds=days.map(r=>r.d).sort(),own=days.filter(r=>(S.days[r.d]?.log||[]).some(e=>e.k==='m'&&!e.imp)).length,bits=[];
   if(days.length)bits.push(`${days.length} ${days.length===1?'dia':'dias'} (${lab(ds[0])} a ${lab(ds.at(-1))})`);
   if(ph.length)bits.push(`${ph.length} ${ph.length===1?'fase':'fases'}`);if(ws.length)bits.push(`${ws.length} pesagens`);
-  $('dhisttxt').textContent='Encontrei '+bits.join(', ').replace(/, ([^,]*)$/,' e $1')+'. '+(own?`${own} desses dias já têm refeições nesta app e ficam como estão. `:'')+'O resto dos teus dados não muda.'}
+  $('dhisttxt').textContent='Encontrei '+bits.join(', ').replace(/, ([^,]*)$/,' e $1')+'. '+(own?`${own===1?'1 desses dias já tinha':own+' desses dias já tinham'} refeições nesta app: passa a contar o total importado e essas refeições ficam riscadas (podes repô-las no chat). `:'')+'O resto dos teus dados não muda.'}
  openDlg('dhist')}
+// an imported day replaces that day's count; meals already written there are struck through, not lost
 function mergeHistory(h){let add=0,skip=0,ph=0;
- for(const r of h.days){const k=r.d;if((S.days[k]?.log||[]).some(e=>e.k==='m'&&!e.imp)){skip++;continue}
-  S.days[k]={log:[{k:'m',imp:true,ts:parseKey(k).getTime()+12*36e5,items:[{name:'Total do dia',kcal:+r.kcal||0,p:+r.p||0,c:+r.c||0,f:+r.f||0}]}]};add++}
+ for(const r of h.days){const k=r.d,old=(S.days[k]?.log||[]).filter(e=>!e.imp);
+  if(old.some(e=>e.k==='m'&&!e.del))skip++;old.forEach(e=>{if(e.k==='m')e.del=true});
+  S.days[k]={log:[...old,{k:'m',imp:true,ts:parseKey(k).getTime()+12*36e5,items:[{name:'Total do dia',kcal:+r.kcal||0,p:+r.p||0,c:+r.c||0,f:+r.f||0}]}]};add++}
  for(const p of h.phases){if(S.phases.some(x=>x.start===p.start))continue;const t=TY[p.type]?p.type:'cut',g=p.goals||S.goals;
   S.phases.push({id:'f'+Date.now().toString(36)+ph,type:t,name:String(p.name||TY[t][0]).slice(0,24),start:p.start,goals:{kcal:+g.kcal||S.goals.kcal,p:+g.p||S.goals.p,c:+g.c||S.goals.c,f:+g.f||S.goals.f}});ph++}
  for(const w of h.weights)if(!S.weights.some(x=>x.d===w.d))S.weights.push({d:w.d,kg:+w.kg});
@@ -799,8 +814,27 @@ function mergeHistory(h){let add=0,skip=0,ph=0;
 $('fimp').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)importText(await f.text())});
 $('bpaste').onclick=()=>{$('ptxt').value='';openDlg('dpaste')};
 onDlg('dpaste',v=>{if(v==='ok')importText($('ptxt').value)});
-onDlg('dhist',v=>{if(v==='ok'&&pendingH){const r=mergeHistory(pendingH);avgSel='all';shown={};save();renderAll();
-  $('impnote').textContent=`Importados ${r.add} ${r.add===1?'dia':'dias'}`+(r.ph?` e ${r.ph} ${r.ph===1?'fase':'fases'}`:'')+(r.skip?`. ${r.skip} dias já tinham refeições e ficaram como estavam`:'')+'.'}pendingH=null});
+onDlg('dhist',v=>{if(v==='ok'&&pendingH){const r=mergeHistory(pendingH);avgSel='all';shown={};if(fromCode){S.hist='done';$('hban').hidden=true}save();renderAll();
+  $('impnote').textContent=`Importados ${r.add} ${r.add===1?'dia':'dias'}`+(r.ph?` e ${r.ph} ${r.ph===1?'fase':'fases'}`:'')+(r.skip?`. Em ${r.skip} ${r.skip===1?'dia':'dias'} as refeições que já lá estavam ficaram riscadas`:'')+'.'}pendingH=null;fromCode=false});
+
+/* the diary on the site is encrypted (AES-256-GCM, key from the code with PBKDF2); only someone with the code can open it */
+let henc=null,fromCode=false;
+const b64u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function decryptHist(code,enc){
+ const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64u(enc.salt),iterations:enc.it,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+ return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b64u(enc.iv)},key,b64u(enc.data)))}
+async function loadHist(){if(S.hist==='done'||!(crypto&&crypto.subtle))return;
+ try{const r=await fetch('historico.json',{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(!j||j.kind!=='macros-history'||!j.data)return;
+  henc=j;$('hn').textContent=j.n;$('bcode').hidden=false;$('hban').hidden=S.hist==='skip'}catch(e){}}
+const hNote=(t,bad)=>{$('hnote').textContent=t;$('hnote').classList.toggle('over',!!bad)};
+$('hgo').onclick=$('bcode').onclick=()=>{$('hcode').value='';hNote('');openDlg('dcode')};
+$('hx').onclick=()=>{S.hist='skip';save();$('hban').hidden=true};
+$('dcode').querySelector('form').addEventListener('submit',async e=>{const v=e.submitter?.value||'ok';e.preventDefault();if(v!=='ok'){$('dcode').close();return}
+ const code=$('hcode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==12){hNote('O código tem 12 letras e números, por exemplo ABCD-EFGH-JKMN.',true);return}
+ $('hok2').disabled=true;hNote('A abrir…');let txt=null;try{txt=await decryptHist(code,henc)}catch(err){}$('hok2').disabled=false;
+ if(!txt){hNote('Código errado. Confirma as letras e tenta outra vez.',true);return}
+ $('dcode').close();fromCode=true;importText(txt)});
 onDlg('dimp',v=>{if(v==='ok'&&pending){S={goals:pending.goals||S.goals,days:pending.days,weights:pending.weights||[],custom:pending.custom||{},phases:pending.phases||[],meals:pending.meals||[]};avgSel=null;shown={};save();renderAll()}pending=null});
 
 /* ---------- phase dialog ---------- */
@@ -899,6 +933,7 @@ window.macrosTest=t=>analyse(t,false);
 load();
 let sheet='avg';try{const v=localStorage.getItem(LS+'-side');sheet=v==='0'?null:v==='meals'?'meals':'avg'}catch(e){}
 applySheet(sheet);renderAll();animate($('chat'),'slide');if(!mobile()&&sheet)animate($(sheet==='meals'?'mealsp':'side'));
+loadHist();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
