@@ -42,14 +42,13 @@ header h1{font-size:26px;margin:0;flex:1;white-space:nowrap}
 .tabs{display:none;position:relative;width:100%;padding:4px;border-radius:999px;background:var(--card);box-shadow:0 6px 22px var(--sh)}
 .tabs button{position:relative;z-index:1;flex:1;height:42px;border:0;background:none;border-radius:999px;font-weight:600;cursor:pointer;color:var(--mut);transition:color .35s}
 .tabs button[aria-selected=true]{color:#fff}
-.tabs .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:var(--grad);transition:transform .55s var(--spring)}
-.tabs.r .thumb{transform:translateX(100%)}
+.tabs .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:999px;background:var(--grad);transform:translateX(calc(var(--ti,0)*100%));transition:transform .55s var(--spring)}
 main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(330px,1fr);gap:18px;min-height:0;padding:0 max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
 main.side-off{grid-template-columns:minmax(0,1fr)}
-main.side-off #side{display:none}
+main.side-off .sheet,main.meals #side,main:not(.meals) #mealsp{display:none}
 main.side-off #chat{width:min(100%,860px);justify-self:center}
 .pane{min-height:0;display:flex;flex-direction:column}
-#side{overflow-y:auto;overscroll-behavior:contain;padding:22px 22px 28px;margin-bottom:16px;border-radius:30px;background:var(--card);box-shadow:0 12px 44px var(--sh)}
+.sheet{overflow-y:auto;overscroll-behavior:contain;padding:22px 22px 28px;margin-bottom:16px;border-radius:30px;background:var(--card);box-shadow:0 12px 44px var(--sh)}
 .meters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:16px 18px;border-radius:26px;background:var(--card);box-shadow:0 8px 30px var(--sh)}
 .m b{display:block;font-size:13px;color:var(--mut);font-weight:500}
 .m .num{font-size:clamp(18px,2.4vw,24px);font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -145,6 +144,23 @@ dialog textarea{display:block;width:100%;min-height:180px;margin:12px 0 4px;bord
 .pinfo b{display:block;font-family:var(--disp);font-size:17px}
 .pinfo small{display:block;color:var(--mut);font-size:13px}
 .pinfo .lnk{background:var(--card);flex:none}
+/* saved meals */
+.mform{display:grid;gap:10px;margin-top:12px}
+.mform input,.mform textarea{width:100%;border:0;background:var(--card2);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:16px/1.45 var(--sans);transition:box-shadow .3s}
+.mform input{height:50px;border-radius:999px;padding:0 18px}
+.mform textarea{min-height:124px;border-radius:22px;padding:12px 18px;resize:vertical}
+.mform input:focus,.mform textarea:focus{outline:0;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--k) 60%,transparent)}
+.mform .acts{margin-top:0}
+.chipm{display:flex;flex-wrap:wrap;gap:6px}
+.chipm span{border-radius:999px;padding:4px 12px;font-size:14px;font-weight:600;color:var(--x);background:color-mix(in srgb,var(--x) 13%,transparent);font-variant-numeric:tabular-nums}
+.meal{background:var(--card2);border-radius:24px;padding:14px 16px 12px;margin-top:10px}
+.meal .mh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.meal .mh b{font-family:var(--disp);font-size:18px;overflow-wrap:anywhere}
+.meal .mh span{flex:none;font-weight:700;color:var(--k);font-variant-numeric:tabular-nums}
+.meal .md{margin:4px 0 8px;color:var(--mut);font-size:14px;white-space:pre-line}
+.meal .chipm span{background:var(--card)}
+.meal .mfoot{flex-wrap:wrap}
+.meal .lnk{background:var(--card)}
 /* motion */
 @keyframes inR{from{opacity:0;transform:translateX(56px) scale(.97)}}
 @keyframes inL{from{opacity:0;transform:translateX(-56px) scale(.97)}}
@@ -164,9 +180,11 @@ dialog textarea{display:block;width:100%;min-height:180px;margin:12px 0 4px;bord
 #chat.an.slide form.send{animation:up .75s var(--spring) both .25s}
 #log>.u.new{animation:bub .55s var(--spring) both;transform-origin:100% 100%}
 #log>.a.new{animation:rise .65s var(--ease) both}
-#side.an{animation:inR .65s var(--ease) both}
-#side.an .blk{animation:rise .65s var(--ease) both;animation-delay:calc(var(--d)*100ms + 60ms)}
-#side.an .st{animation:pop .55s var(--spring) both;animation-delay:calc(var(--i,0)*50ms + 180ms)}
+.sheet.an{animation:inR .65s var(--ease) both}
+.sheet.an .blk{animation:rise .65s var(--ease) both;animation-delay:calc(var(--d)*100ms + 60ms)}
+.sheet.an .st{animation:pop .55s var(--spring) both;animation-delay:calc(var(--i,0)*50ms + 180ms)}
+.sheet.an .meal{animation:rise .55s var(--ease) both;animation-delay:calc(var(--i,0)*60ms + 220ms)}
+#mlist>.meal.new{animation:pop .5s var(--spring) both}
 svg.an rect.b{animation:grow .85s var(--ease) both;animation-delay:calc(var(--i)*35ms + 250ms)}
 svg.an .ln{animation:draw 1.5s var(--ease) both .3s}
 svg.an circle{animation:pop .45s var(--spring) both;animation-delay:calc(var(--i)*18ms + 500ms)}
@@ -177,8 +195,8 @@ svg.an .goal{animation:fade .7s ease both .7s}
  .tabs{display:flex}
  .tog{display:none}
  main{grid-template-columns:minmax(0,1fr)}
- main #side{display:none;padding:20px 16px 28px;margin-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
- main.show-side #side{display:block}
+ main .sheet{display:none;padding:20px 16px 28px;margin-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+ main.show-side:not(.meals) #side,main.show-side.meals #mealsp{display:block}
  main.show-side #chat{display:none}
  .meters{gap:8px;padding:12px 14px;border-radius:24px}
  .m .left{white-space:nowrap}
@@ -200,8 +218,9 @@ svg.an .goal{animation:fade .7s ease both .7s}
 <header>
  <h1><img class="logo" src="icon-192.png" alt="">Macros</h1>
  <div class="pill daynav"><button class="ib" id="prev" aria-label="Dia anterior">‹</button><span id="dlabel">Hoje</span><button class="ib" id="next" aria-label="Dia seguinte">›</button></div>
+ <button class="tog" id="togm" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Refeições</button>
  <button class="tog" id="tog" aria-pressed="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Médias e peso</button>
- <div class="tabs" id="tabs" role="tablist"><span class="thumb"></span><button id="tchat" role="tab" aria-selected="true">Chat</button><button id="tside" role="tab" aria-selected="false">Resumo e peso</button></div>
+ <div class="tabs" id="tabs" role="tablist"><span class="thumb"></span><button id="tchat" role="tab" aria-selected="true">Chat</button><button id="tmeals" role="tab" aria-selected="false">Refeições</button><button id="tside" role="tab" aria-selected="false">Resumo</button></div>
 </header>
 <main id="main">
  <div class="pane" id="chat">
@@ -209,7 +228,7 @@ svg.an .goal{animation:fade .7s ease both .7s}
   <div id="log"></div>
   <form class="send" id="form"><textarea id="msg" rows="1" placeholder="O que comeste?" aria-label="O que comeste?"></textarea><button class="sendb" id="go" aria-label="Enviar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form>
  </div>
- <aside id="side">
+ <aside id="side" class="sheet">
   <section class="blk" style="--d:0"><h2>Médias</h2>
    <div class="psel" id="psel" aria-label="Período das médias"></div>
    <div id="pinfo"></div>
@@ -225,6 +244,18 @@ svg.an .goal{animation:fade .7s ease both .7s}
    <div class="acts"><button class="btn ghost" id="bexp">Exportar cópia</button><button class="btn ghost" id="bimp">Importar ficheiro</button><button class="btn ghost" id="bpaste">Colar histórico</button><input type="file" id="fimp" accept=".json,.csv,.txt,application/json,text/csv,text/plain" hidden></div>
    <p class="note" id="impnote"></p>
    <p class="note" style="margin-top:12px">Dados guardados só neste telemóvel. Valores por 100 g das tabelas do INSA e do USDA (arredondados); produtos de marca pesquisados no Open Food Facts.</p></section>
+ </aside>
+ <aside id="mealsp" class="sheet">
+  <section class="blk" style="--d:0"><h2 id="mtitle">Nova refeição</h2>
+   <p class="note">Guarda o que comes muitas vezes. Depois basta escreveres o nome no chat: <i>meal frango</i>, ou <i>2 meal frango</i> para dose dupla.</p>
+   <form class="mform" id="mform" autocomplete="off">
+    <input id="mname" type="text" maxlength="40" placeholder="Nome (ex.: meal frango)" enterkeyhint="next" aria-label="Nome da refeição">
+    <textarea id="mdesc" placeholder="200g frango&#10;100g arroz&#10;5g azeite" aria-label="O que tem a refeição, um alimento por linha"></textarea>
+    <div class="chipm" id="mprev" aria-live="polite"></div>
+    <p class="note" id="mnote"></p>
+    <div class="acts"><button class="btn" id="msave">Guardar refeição</button><button type="button" class="btn ghost" id="mcancel" hidden>Cancelar</button></div>
+   </form></section>
+  <section class="blk" style="--d:1"><h2>As tuas refeições</h2><div id="mlist"></div></section>
  </aside>
 </main>
 </div>
@@ -479,7 +510,8 @@ async function lookupOFF(q){
   return{name:cap(String(p.product_name).slice(0,60))+(brand?' ('+brand.slice(0,30)+')':''),kcal:+n['energy-kcal_100g']||0,p:+n.proteins_100g||0,c:+n.carbohydrates_100g||0,f:+n.fat_100g||0,unit:sv,portion:sv,salty:(+n.salt_100g||0)>=1.25,src:'Open Food Facts',off:true}}
  catch(e){return null}finally{clearTimeout(t)}}
 
-async function analyse(text,online){
+// dry: a preview that must not learn foods from half-typed label values
+async function analyse(text,online,dry){
  const toks=tokenize(text),{mode,ch}=chunks(toks),idx=buildIndex(),items=[],notes=[],typical=[],saved=[],missing=[];
  for(const c of ch){const segs=c.words.length?segment(c.words,idx):[{food:null,words:[]}];
   segs.forEach((s,i)=>items.push({food:s.food,words:s.words,q:c.q&&(mode==='qn'?i===0:i===segs.length-1)?c.q:null,spec:i===segs.length-1?c.spec:null}))}
@@ -492,7 +524,7 @@ async function analyse(text,online){
   const unit=f&&f.liq?' ml':' g',qty=[gq.lab&&!gq.typical?gq.lab:'',gq.g!=null?fmt(gq.g)+unit:''].filter(Boolean).join(', ');
   if(gq.typical)typical.push(nm.toLowerCase());
   rows.push({name:nm+(qty?' ('+qty+')':''),kcal:+m.kcal.toFixed(0),p:+m.p.toFixed(1),c:+m.c.toFixed(1),f:+m.f.toFixed(1),src:it.spec?(f?'rótulo + '+f.src:'rótulo'):f.src,salty:!!(f&&f.salty),veg:!!(f&&f.veg)});
-  if(it.spec&&it.spec.kcal!=null&&it.words.length){
+  if(it.spec&&it.spec.kcal!=null&&it.words.length&&!dry){
    // store per 100 g; with no known weight, 100 "g" stands for one unit
    const key=it.words.join(' '),mass=it.q&&['g','ml','kg','l','cl','dl'].includes(it.q.u);
    const k=gq.g!=null?100/gq.g:1/(gq.n||1),unitG=gq.g!=null?(mass?gq.g:gq.g/(gq.n||1)):100;
@@ -501,6 +533,33 @@ async function analyse(text,online){
  if(missing.length)notes.push(`Não encontrei: ${missing.join(', ')}. Escreve os valores do rótulo (ex.: «${missing[0].toLowerCase()} 150kcal 10g proteína») e fico a saber para a próxima.`);
  if(saved.length)notes.push('Guardei nos teus alimentos: '+saved.join(', ')+'.');
  return{rows,notes}}
+
+/* ---------- saved meals: a name that stands for a list of foods ----------
+   «meal frango», «2 meal frango», «meia meal frango». If the name is also a food, a quantity
+   right next to it («200g frango», «frango 200g») means the food, not the meal. */
+const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const QTY_U='(?:g|gr|grs|gramas?|kg|ml|cl|dl|l)';
+function isFood(name){const ws=wordsOf(name);if(!ws.length)return false;
+ return(buildIndex().get(sing(ws[0]))||[]).some(m=>m.ws.length===ws.length&&m.ws.every((w,i)=>eqw(w,ws[i])))}
+function findMeals(text){let t=' '+norm(text)+' ';const hits=[];
+ for(const m of [...S.meals].sort((a,b)=>b.name.length-a.name.length)){
+  const key=norm(m.name).trim().split(/\s+/).map(escRe).join('\\s+');if(!key)continue;
+  const food=isFood(m.name),re=new RegExp('(^|[^a-z0-9])((\\d+(?:[.,]\\d+)?)\\s*x?\\s+|(meia|meio)\\s+)?'+key+'(?=$|[^a-z0-9])','g');
+  t=t.replace(re,(all,pre,qg,num,half,off,str)=>{
+   if(food){const before=str.slice(0,off+pre.length),after=str.slice(off+all.length);
+    if(!qg&&new RegExp('\\d\\s*'+QTY_U+'\\s*$').test(before))return all;
+    if(new RegExp('^\\s*\\d+(?:[.,]\\d+)?\\s*'+QTY_U+'\\b').test(after))return all}
+   const k=num?+num.replace(',','.'):half?.5:1;if(!(k>0))return all;
+   hits.push({meal:m,mult:k,at:off});return pre+' \n '})}
+ hits.sort((a,b)=>a.at-b.at);return{rest:t,hits}}
+async function analyseWithMeals(text,online){
+ const{rest,hits}=S.meals.length?findMeals(text):{hits:[]};if(!hits.length)return analyse(text,online);
+ const parts=[];
+ for(const h of hits){const m=h.meal,k=h.mult,tag=m.name+(k!==1?' ×'+fmt(k,2):'');let rows=m.rows||[];const notes=[];
+  if(!rows.length||rows.some(r=>r.unk)){const r=await analyse(m.desc,online);rows=m.rows=r.rows;notes.push(...r.notes)}
+  parts.push({notes,rows:rows.map(r=>r.unk?{...r,src:tag}:{...r,name:r.name+(k!==1?' ×'+fmt(k,2):''),kcal:+(r.kcal*k).toFixed(0),p:+(r.p*k).toFixed(1),c:+(r.c*k).toFixed(1),f:+(r.f*k).toFixed(1),src:tag+(r.src?' · '+r.src:'')})})}
+ if(/[a-z]/.test(rest))parts.push(await analyse(rest,online));
+ return{rows:parts.flatMap(p=>p.rows),notes:parts.flatMap(p=>p.notes)}}
 
 /* ---------- rule-based evaluation ---------- */
 function evaluate(m,before,g,h,rows){
@@ -536,10 +595,10 @@ function evaluate(m,before,g,h,rows){
  return{score,text:t1+' '+t2}}
 
 /* ---------- state ---------- */
-let S={goals:{kcal:2850,p:160,c:395,f:70},days:{},weights:[],custom:{},phases:[]};
+let S={goals:{kcal:2850,p:160,c:395,f:70},days:{},weights:[],custom:{},phases:[],meals:[]};
 let cur=today(),busy=false,shown={},animK=true,animW=true,avgSel=null;
 const LS='macros-app-v1';
-const load=()=>{try{const v=JSON.parse(localStorage.getItem(LS)||'null');if(v)S=Object.assign(S,v);S.custom=S.custom||{};S.phases=S.phases||[]}catch(e){}};
+const load=()=>{try{const v=JSON.parse(localStorage.getItem(LS)||'null');if(v)S=Object.assign(S,v);S.custom=S.custom||{};S.phases=S.phases||[];S.meals=S.meals||[]}catch(e){}};
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 const day=k=>S.days[k]||(S.days[k]={log:[]});
 const meals=k=>(S.days[k]?.log||[]).filter(e=>e.k==='m'&&!e.del);
@@ -656,24 +715,41 @@ function renderW(){const w=[...S.weights].sort((a,b)=>a.d<b.d?-1:1),last=w.at(-1
  $('wstats').innerHTML=`<div class="st" style="--i:0"><b>Último</b><span class="num">${fmt(last.kg,1)}</span><small> kg</small></div><div class="st" style="--i:1"><b>7 dias</b><span class="num">${sg(c7)}</span></div><div class="st" style="--i:2"><b>30 dias</b><span class="num">${sg(c30)}</span></div>`+(c30!=null?`<div class="st" style="--i:3"><b>Ritmo</b><span class="num">${fmt(c30/4.3,2)}</span><small> kg/sem</small></div>`:'')}
 function renderCustom(){const c=Object.entries(S.custom);
  $('custom').innerHTML=c.length?c.map(([k,f])=>`<span class="chip">${esc(cap(f.name))} <small>${fmt(f.kcal*f.portion/100)} kcal · ${fmt(f.p*f.portion/100,1)} g prot.${f.off?' · OFF':''}</small><button data-del="${esc(k)}" aria-label="Apagar ${esc(f.name)}">×</button></span>`).join(''):'<p class="note">Ainda nenhum.</p>'}
-function renderAll(){header();meters();renderLog();renderAvg();renderW();renderCustom();drawK();drawW()}
+const chipsOf=(t,noK)=>(noK?'':`<span style="--x:var(--k)">${fmt(t.kcal)} kcal</span>`)+`<span style="--x:var(--p)">P ${fmt(t.p)} g</span><span style="--x:var(--c)">H ${fmt(t.c)} g</span><span style="--x:var(--f)">G ${fmt(t.f)} g</span>`;
+let newMeal=null;
+function renderMeals(){const L=$('mlist');
+ if(!S.meals.length){L.innerHTML='<p class="note">Ainda não tens refeições guardadas.</p>';return}
+ L.innerHTML=[...S.meals].sort((a,b)=>a.name.localeCompare(b.name,'pt')).map((m,i)=>{const t=sumRows(m.rows||[]),unk=(m.rows||[]).filter(x=>x.unk).length;
+  return `<div class="meal${m.id===newMeal?' new':''}" style="--i:${i}"><div class="mh"><b>${esc(m.name)}</b><span>${fmt(t.kcal)} kcal</span></div><p class="md">${esc(m.desc)}</p><div class="chipm">${chipsOf(t,true)}</div>`+
+   (unk?`<p class="note">${unk} ${unk>1?'alimentos':'alimento'} sem dados: junta os valores do rótulo em Editar.</p>`:'')+
+   `<div class="mfoot"><button class="lnk" data-muse="${m.id}">Registar agora</button><button class="lnk" data-medit="${m.id}">Editar</button><button class="lnk" data-mdel="${m.id}">Apagar</button></div></div>`}).join('');
+ newMeal=null}
+function renderAll(){header();meters();renderLog();renderAvg();renderW();renderCustom();renderMeals();drawK();drawW()}
 const roK=new ResizeObserver(()=>{const s=$('ksvg');if(s.clientWidth!==s._w||s.clientHeight!==s._h)drawK()});roK.observe($('kfig'));
 const roW=new ResizeObserver(()=>{const s=$('wsvg');if(s.clientWidth!==s._w||s.clientHeight!==s._h)drawW()});roW.observe($('wfig'));
 
 /* ---------- opening the panels ---------- */
 function openSide(){animK=animW=true;animate($('side'));centerSel();drawK();drawW()}
 function openChat(){MAC.forEach(([x])=>$('mv-'+x)._v=0);meters();animate($('chat'),'slide')}
-function showTab(side){const m=$('main');if(m.classList.contains('show-side')===side)return;
- m.classList.toggle('show-side',side);m.classList.remove('side-off');$('tabs').classList.toggle('r',side);
- $('tchat').setAttribute('aria-selected',!side);$('tside').setAttribute('aria-selected',side);side?openSide():openChat()}
-function setSide(open){$('main').classList.toggle('side-off',!open);$('tog').setAttribute('aria-pressed',open);
- try{localStorage.setItem(LS+'-side',open?'1':'0')}catch(e){}if(open)openSide()}
+function openMeals(){animate($('mealsp'))}
+/* phone: three tabs. main.show-side hides the chat; main.meals picks which sheet shows. */
+const TABS=[['tchat','chat'],['tmeals','meals'],['tside','side']];
+const curTab=()=>{const m=$('main');return!m.classList.contains('show-side')?'chat':m.classList.contains('meals')?'meals':'side'};
+function showTab(t){const m=$('main');if(curTab()===t)return;
+ m.classList.toggle('show-side',t!=='chat');if(t!=='chat')m.classList.toggle('meals',t==='meals');m.classList.remove('side-off');
+ $('tabs').style.setProperty('--ti',TABS.findIndex(x=>x[1]===t));TABS.forEach(([id,k])=>$(id).setAttribute('aria-selected',k===t));
+ t==='side'?openSide():t==='meals'?openMeals():openChat()}
+/* computer: one sheet beside the chat, «avg» or «meals», or none */
+const curSheet=()=>{const m=$('main');return m.classList.contains('side-off')?null:m.classList.contains('meals')?'meals':'avg'};
+function applySheet(w){const m=$('main');m.classList.toggle('side-off',!w);if(w)m.classList.toggle('meals',w==='meals');
+ $('tog').setAttribute('aria-pressed',w==='avg');$('togm').setAttribute('aria-pressed',w==='meals')}
+function setSheet(w){applySheet(w);try{localStorage.setItem(LS+'-side',w||'0')}catch(e){}if(w==='avg')openSide();else if(w==='meals')openMeals()}
 
 /* ---------- sending a meal ---------- */
 async function send(text){
  text=text.trim();if(!text||busy)return;const d=day(cur);
  d.log.push({k:'u',t:text,ts:Date.now()});busy=true;$('go').disabled=true;renderLog();
- try{const before=totals(cur);const[r]=await Promise.all([analyse(text,navigator.onLine!==false),sleep(450)]);
+ try{const before=totals(cur);const[r]=await Promise.all([analyseWithMeals(text,navigator.onLine!==false),sleep(450)]);
   if(!r.rows.length)d.log.push({k:'m',ts:Date.now(),items:[],reply:'Não encontrei alimentos nessa mensagem. Escreve alimentos e quantidades, por exemplo «150g frango 200g arroz».'});
   else{const m=sumRows(r.rows),now=new Date(),ev=evaluate(m,before,goalsFor(cur),cur===today()?now.getHours()+now.getMinutes()/60:null,r.rows);
    d.log.push({k:'m',ts:Date.now(),text,items:r.rows,score:r.rows.some(x=>!x.unk)?ev.score:null,eval:ev.text,notes:r.notes})}
@@ -725,7 +801,7 @@ $('bpaste').onclick=()=>{$('ptxt').value='';openDlg('dpaste')};
 onDlg('dpaste',v=>{if(v==='ok')importText($('ptxt').value)});
 onDlg('dhist',v=>{if(v==='ok'&&pendingH){const r=mergeHistory(pendingH);avgSel='all';shown={};save();renderAll();
   $('impnote').textContent=`Importados ${r.add} ${r.add===1?'dia':'dias'}`+(r.ph?` e ${r.ph} ${r.ph===1?'fase':'fases'}`:'')+(r.skip?`. ${r.skip} dias já tinham refeições e ficaram como estavam`:'')+'.'}pendingH=null});
-onDlg('dimp',v=>{if(v==='ok'&&pending){S={goals:pending.goals||S.goals,days:pending.days,weights:pending.weights||[],custom:pending.custom||{},phases:pending.phases||[]};avgSel=null;shown={};save();renderAll()}pending=null});
+onDlg('dimp',v=>{if(v==='ok'&&pending){S={goals:pending.goals||S.goals,days:pending.days,weights:pending.weights||[],custom:pending.custom||{},phases:pending.phases||[],meals:pending.meals||[]};avgSel=null;shown={};save();renderAll()}pending=null});
 
 /* ---------- phase dialog ---------- */
 let editing=null,nameTouched=false;
@@ -772,8 +848,36 @@ $('log').addEventListener('click',e=>{const b=e.target.closest('[data-tog],[data
 $('custom').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;delete S.custom[b.dataset.del];save();renderCustom()});
 const shift=n=>{const d=parseKey(cur);d.setDate(d.getDate()+n);const k=keyOf(d);if(k<=today()){cur=k;renderAll();MAC.forEach(([x])=>$('mv-'+x)._v=0);meters();animate($('chat'))}};
 $('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);
-$('tchat').onclick=()=>showTab(false);$('tside').onclick=()=>showTab(true);
-$('tog').onclick=()=>setSide($('main').classList.contains('side-off'));
+TABS.forEach(([id,k])=>$(id).onclick=()=>showTab(k));
+$('tog').onclick=()=>setSheet(curSheet()==='avg'?null:'avg');
+$('togm').onclick=()=>setSheet(curSheet()==='meals'?null:'meals');
+
+/* meals page: live preview while typing (dry, offline), full analysis on save */
+let mEdit=null,mTimer=0;
+const mNote=(t,bad)=>{$('mnote').textContent=t;$('mnote').classList.toggle('over',!!bad)};
+async function mPreview(){const d=$('mdesc').value.trim();if(!d){$('mprev').innerHTML='';mNote('');return}
+ const r=await analyse(d,false,true),miss=r.rows.filter(x=>x.unk).map(x=>x.name);
+ $('mprev').innerHTML=r.rows.some(x=>!x.unk)?chipsOf(sumRows(r.rows)):'';
+ mNote(miss.length?`Ainda não conheço: ${miss.join(', ')}. Ao guardar procuro online; se não aparecer, junta os valores do rótulo (ex.: «${miss[0].toLowerCase()} 150kcal 10g proteína»).`:'')}
+function resetMeal(){mEdit=null;$('mname').value='';$('mdesc').value='';$('mprev').innerHTML='';mNote('');
+ $('mtitle').textContent='Nova refeição';$('msave').textContent='Guardar refeição';$('mcancel').hidden=true}
+$('mdesc').addEventListener('input',()=>{clearTimeout(mTimer);mTimer=setTimeout(mPreview,250)});
+$('mcancel').onclick=resetMeal;
+$('mform').addEventListener('submit',async e=>{e.preventDefault();
+ const name=$('mname').value.trim().replace(/\s+/g,' '),desc=$('mdesc').value.trim(),key=norm(name);
+ const err=!name?'Dá um nome à refeição.':!desc?'Escreve o que tem a refeição, um alimento por linha.':S.meals.some(m=>m!==mEdit&&norm(m.name)===key)?'Já tens uma refeição com esse nome.':'';
+ if(err){mNote(err,true);return}
+ $('msave').disabled=true;const r=await analyse(desc,navigator.onLine!==false);$('msave').disabled=false;
+ if(!r.rows.some(x=>!x.unk)){mNote('Não reconheci nenhum alimento nesta lista.',true);return}
+ const m=mEdit||{id:'m'+Date.now().toString(36)};Object.assign(m,{name,desc,rows:r.rows});if(!mEdit)S.meals.push(m);
+ const wasEdit=!!mEdit;newMeal=m.id;save();resetMeal();renderMeals();renderCustom();
+ mNote(`«${name}» ${wasEdit?'atualizada':'guardada'}. Escreve «${name}» no chat para a registar.`+(isFood(name)?` Como «${name}» também é um alimento, escreve o nome sem quantidade ao lado.`:''))});
+$('mlist').addEventListener('click',e=>{const b=e.target.closest('[data-muse],[data-medit],[data-mdel]');if(!b)return;
+ const m=S.meals.find(x=>x.id===(b.dataset.muse||b.dataset.medit||b.dataset.mdel));if(!m)return;
+ if(b.dataset.muse){if(mobile())showTab('chat');else if(!curSheet())setSheet('meals');send(m.name);return}
+ if(b.dataset.medit){mEdit=m;$('mname').value=m.name;$('mdesc').value=m.desc;$('mtitle').textContent='Editar refeição';$('msave').textContent='Guardar alterações';
+  $('mcancel').hidden=false;mPreview();$('mealsp').scrollTo({top:0,behavior:RM.matches?'auto':'smooth'});$('mname').focus({preventScroll:true});return}
+ if(confirm(`Apagar a refeição «${m.name}»? Os dias em que a registaste não mudam.`)){S.meals=S.meals.filter(x=>x!==m);if(mEdit===m)resetMeal();save();renderMeals()}});
 $('wform').addEventListener('submit',e=>{e.preventDefault();const v=parseFloat(String($('wkg').value).replace(',','.'));if(!(v>20&&v<300))return;
  const k=today();S.weights=S.weights.filter(x=>x.d!==k).concat({d:k,kg:v});$('wkg').value='';save();renderW();animW=true;drawW()});
 const gsum=()=>{const s=4*(+$('gp').value||0)+4*(+$('gc').value||0)+9*(+$('gf').value||0);$('gsum').textContent='As macros somam '+fmt(s)+' kcal (4/4/9).'};
@@ -793,9 +897,8 @@ window.macrosTest=t=>analyse(t,false);
 
 /* ---------- start ---------- */
 load();
-let sideOpen=true;try{sideOpen=localStorage.getItem(LS+'-side')!=='0'}catch(e){}
-if(!sideOpen){$('main').classList.add('side-off');$('tog').setAttribute('aria-pressed','false')}
-renderAll();animate($('chat'),'slide');if(!mobile()&&sideOpen)animate($('side'));
+let sheet='avg';try{const v=localStorage.getItem(LS+'-side');sheet=v==='0'?null:v==='meals'?'meals':'avg'}catch(e){}
+applySheet(sheet);renderAll();animate($('chat'),'slide');if(!mobile()&&sheet)animate($(sheet==='meals'?'mealsp':'side'));
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
