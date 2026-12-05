@@ -1,6 +1,6 @@
 // Keeps the app working offline. Network first, so updates arrive as soon as there is signal.
-const CACHE = 'macros-v13';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const CACHE = 'macros-v14';
+const FILES = ['./', './index.html', './taco.json', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
