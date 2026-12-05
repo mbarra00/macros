@@ -170,7 +170,6 @@ dialog textarea{display:block;width:100%;min-height:180px;margin:12px 0 4px;bord
 .meal .chipm span{background:var(--card)}
 .meal .mfoot{flex-wrap:wrap}
 .meal .lnk{background:var(--card)}
-/* progress: a month of days coloured by calories against that day's goal (±10% counts as on target) */
 /* training: a month calendar; each day shows small tiles for what was trained */
 .calnav{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
 .calnav b{font-family:var(--disp);font-size:17px}
@@ -374,7 +373,8 @@ const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').re
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 
 /* ---------- food table: per 100 g (ml for drinks), INSA / USDA, rounded ----------
-   [aliases, kcal, protein, carbs, fat, grams per unit, typical portion g, flags (s salty, v fruit/veg, l drink), grams per slice] */
+   [aliases, kcal, protein, carbs, fat, grams per unit, typical portion g, flags (s salty, v fruit/veg, l drink,
+   h takes a fruit or vegetable as its flavour: «sopa de abóbora», «sumo de manga»), grams per slice] */
 const FOODS=[
 ['pão,pães,pao,pão de trigo,carcaça,papo seco',270,9,53,1.8,60,60,'',30],
 ['pão de forma,pão forma',265,8.5,48,3.5,25,50],
@@ -383,7 +383,7 @@ const FOODS=[
 ['torrada,torradas',330,8,45,13,40,80,'',40],
 ['tosta mista,tostas mistas',250,14,25,10,150,150,'s'],
 ['tostas,tosta',400,11,72,6,8,24],
-['broa,broa de milho',220,4.5,45,1.8,80,80,'',50],
+['broa,broa de milho,pão de milho',220,4.5,45,1.8,80,80,'',50],
 ['arroz,arroz cozido,arroz branco',130,2.7,28,0.3,150,150],
 ['arroz cru,arroz branco cru',360,7,79,0.6,80,80],
 ['arroz integral,arroz integral cozido',123,2.7,25.6,1,150,150],
@@ -483,6 +483,9 @@ const FOODS=[
 ['ameixa,ameixas',46,0.7,11.4,0.3,65,130,'v'],
 ['alperce,alperces,damasco,damascos',48,1.4,11,0.4,35,105,'v'],
 ['figo,figos',74,0.8,19,0.3,50,100,'v'],
+['figos secos,figo seco',249,3.3,64,0.9,20,40,'v'],
+['ameixas secas,ameixa seca,ameixas pretas',240,2.2,64,0.4,10,40,'v'],
+['damascos secos,damasco seco,alperces secos',241,3.4,63,0.5,8,40,'v'],
 ['cerejas,cereja',63,1.1,16,0.2,8,150,'v'],
 ['framboesas,framboesa',52,1.2,12,0.7,4,125,'v'],
 ['amoras,amora',43,1.4,9.6,0.5,5,125,'v'],
@@ -509,7 +512,7 @@ const FOODS=[
 ['lentilhas',116,9,20,0.4,150,150,'v'],
 ['lentilhas secas',352,24.6,63,1.1,60,60,'v'],
 ['ervilhas',84,5.4,15.6,0.2,100,100,'v'],
-['sopa,sopa de legumes',40,1.5,6,1.2,300,300,'v'],
+['sopa,sopa de legumes,caldo verde,creme de legumes',40,1.5,6,1.2,300,300,'vh'],
 ['cogumelos,cogumelo',22,3.1,3.3,0.3,18,100,'v'],
 ['espinafres',23,2.9,3.6,0.4,100,100,'v'],
 ['pepino,pepinos',15,0.7,3.6,0.1,300,100,'v'],
@@ -522,7 +525,8 @@ const FOODS=[
 ['feijão verde',31,1.8,7,0.2,150,150,'v'],
 ['espargos,espargo',20,2.2,3.9,0.1,16,100,'v'],
 ['milho,milho doce,maçaroca,maçarocas',86,3.3,19,1.4,100,80,'v'],
-['sumo de laranja,sumo',45,0.7,10.4,0.2,200,200,'l'],
+['sumo de laranja',45,0.7,10.4,0.2,200,200,'l'],
+['sumo,sumos,sumo natural',45,0.5,10.5,0.1,200,200,'lh'],
 ['coca cola,coca,refrigerante,sumol',42,0,10.6,0,330,330,'l'],
 ['coca cola zero,coca zero,refrigerante zero',0.3,0,0,0,330,330,'l'],
 ['cerveja,cervejas,imperial,mini',43,0.5,3.6,0,330,330,'l'],
@@ -530,15 +534,15 @@ const FOODS=[
 ['café,cafés,expresso,bica',2,0.1,0,0,30,30,'l'],
 ['açúcar',387,0,100,0,6,6],
 ['mel',304,0.3,82,0,20,20],
-['compota,doce,geleia',250,0.4,62,0.1,20,20],
+['compota,doce,geleia',250,0.4,62,0.1,20,20,'h'],
 ['chocolate,chocolate negro',600,7.8,46,43,10,20],
 ['chocolate de leite',535,7.7,59,30,10,20],
 ['pizza,pizzas',266,11,33,10,400,300,'s',110],
-['gelado,gelados',207,3.5,24,11,100,100],
+['gelado,gelados',207,3.5,24,11,100,100,'h'],
 ['barra de proteína,barra proteica,barras de proteína',350,33,35,11,60,60],
 ['bifana,bifanas',240,15,24,9,180,180,'s'],
 ['francesinha',230,12,15,13,550,550,'s']];
-const DB=FOODS.map(([a,kcal,p,c,f,unit,portion,fl='',slice])=>{const al=a.split(',');return{name:cap(al[0]),aliases:al,kcal,p,c,f,unit,portion,slice,salty:fl.includes('s'),veg:fl.includes('v'),liq:fl.includes('l'),src:'INSA/USDA'}});
+const DB=FOODS.map(([a,kcal,p,c,f,unit,portion,fl='',slice])=>{const al=a.split(',');return{name:cap(al[0]),aliases:al,kcal,p,c,f,unit,portion,slice,salty:fl.includes('s'),veg:fl.includes('v'),liq:fl.includes('l'),hold:fl.includes('h'),src:'INSA/USDA'}});
 /* raw vs cooked: foods weighed either way. [cooked entry, raw entry, cooked label, raw label]
    Without a word saying which, the app uses the last one you named for that food (cooked at first). */
 const TWINS=[['arroz','arroz cru','Arroz cozido','Arroz cru'],['arroz integral','arroz integral cru','Arroz integral cozido','Arroz integral cru'],
@@ -579,7 +583,8 @@ function tokenize(text){
  const s=norm(text).replace(/(\d)([a-z])/g,'$1 $2').replace(/([a-z])(\d)/g,'$1 $2');
  const raw=s.match(/\d+(?:[.,]\d+)?|[a-z]+|[,;+\n\/]/g)||[],out=[];
  for(let i=0;i<raw.length;i++){const t=raw[i],n1=raw[i+1],n2=raw[i+2],isNum=/^\d/.test(t);
-  if(isNum||(NUMW[t]!=null&&n1&&/^[a-z]/.test(n1)&&!MW[n1]&&n1!=='e')){
+  // «meia de leite» is a coffee with milk, not half a milk
+  if(isNum||(NUMW[t]!=null&&n1&&/^[a-z]/.test(n1)&&!MW[n1]&&n1!=='e'&&!(t==='meia'&&n1==='de'&&n2==='leite'))){
    const v=isNum?parseFloat(t.replace(',','.')):NUMW[t];
    if(n1&&UNITS[n1]){const u=UNITS[n1];
     if(u==='kcal'){out.push({t:'M',k:'kcal',v});i++;continue}
@@ -663,8 +668,9 @@ function cookState(segs,learn,info){const out=[];
    const st=s.words.map(w=>STW[w]).filter(Boolean).at(-1),zw=s.words.filter(w=>SIZE[w]).at(-1),prev=out.at(-1),next=segs[i+1];
    const tS=st&&(prev?.food?.tw?prev:next?.food?.tw?next:null),tZ=zw&&(prev?.food?prev:next?.food?next:null);
    if(tS)tS.st=st;if(tZ)tZ.zw=zw;
-   if((!st||tS)&&(!zw||tZ))return}
+   return} // a lone «cru» with no food it fits («pão cru 2») is dropped here, so the quantity still reaches the food
   out.push(s)});
+ if(!out.length)return segs;
  return out.map(s=>{const tw=s.food?.tw;if(!tw)return s;const st=s.st||s.words.map(w=>STW[w]).find(Boolean),was=S.cook[tw.key];
   if(st){if(learn){if(st!==(was||'cooked'))info.learned.push([tw,st]);S.cook[tw.key]=st}return{...s,food:tw[st]}}
   if(!was){info.assumed.push(tw);if(learn)S.cook[tw.key]='cooked'}
@@ -680,6 +686,8 @@ async function analyse(text,online,dry){
    if(f){S.custom[key]=Object.assign({},f,{name:key,label:f.name});notes.push(`«${cap(key)}» veio do Open Food Facts: ${f.name}. Confirma no rótulo.`);
     segs=[{food:S.custom[key],words:ws},...(mods.length?[{food:null,words:mods}]:[])]}}
   segs=cookState(segs,!dry,cook);
+  // «sopa de abóbora», «sumo de manga», «gelado de morango»: the fruit or vegetable right after it is the flavour, not a second food
+  const hi=segs.findIndex(s=>s.food?.hold);if(hi>=0&&segs[hi+1]?.food?.veg)segs=segs.filter((s,i)=>i!==hi+1);
   segs.forEach((s,i)=>items.push({food:s.food,words:s.words,zw:s.zw,q:c.q&&(mode==='qn'?i===0:i===segs.length-1)?c.q:null,spec:i===segs.length-1?c.spec:null}))}
  // a size word with no food next to it says nothing on its own
  for(let i=items.length-1;i>=0;i--)if(!items[i].food&&!items[i].spec&&items[i].words.length&&items[i].words.every(isMod))items.splice(i,1);
@@ -1005,7 +1013,7 @@ const onDlg=(id,fn,check)=>$(id).querySelector('form').addEventListener('submit'
 let pending=null,pendingH=null;
 /* history: a full backup (replaces), a history file {days:[{d,kcal,p,c,f}],phases,weights}, or plain lines «date kcal p c f» */
 function parseHistory(txt){txt=String(txt||'').trim();
- if(txt.startsWith('{')){const j=JSON.parse(txt);if(j.data&&typeof j.data.days==='object')return{backup:j.data};
+ if(txt.startsWith('{')){const j=JSON.parse(txt);if(j.data&&j.data.days&&typeof j.data.days==='object')return{backup:j.data};
   if(Array.isArray(j.days))return{days:j.days,phases:j.phases||[],weights:j.weights||[]};throw 0}
  const days=[],weights=[],y0=new Date().getFullYear(),t0=today();
  for(const line of txt.split(/\r?\n/)){
@@ -1061,7 +1069,7 @@ $('dcode').querySelector('form').addEventListener('submit',async e=>{const v=e.s
  $('hok2').disabled=true;hNote('A abrir…');let txt=null;try{txt=await decryptHist(code,henc)}catch(err){}$('hok2').disabled=false;
  if(!txt){hNote('Código errado. Confirma as letras e tenta outra vez.',true);return}
  $('dcode').close();fromCode=true;importText(txt)});
-onDlg('dimp',v=>{if(v==='ok'&&pending){S={goals:pending.goals||S.goals,days:pending.days,weights:pending.weights||[],custom:pending.custom||{},phases:pending.phases||[],meals:pending.meals||[],cook:pending.cook||{},train:pending.train||{}};avgSel=null;shown={};save();renderAll()}pending=null});
+onDlg('dimp',v=>{if(v==='ok'&&pending){S={goals:pending.goals||S.goals,days:pending.days,weights:pending.weights||[],custom:pending.custom||{},phases:pending.phases||[],meals:pending.meals||[],cook:pending.cook||{},train:pending.train||{},hist:pending.hist||S.hist};avgSel=null;shown={};save();renderAll()}pending=null});
 
 /* ---------- phase dialog ---------- */
 let editing=null,nameTouched=false;
@@ -1103,7 +1111,7 @@ $('form').addEventListener('submit',e=>{e.preventDefault();const v=$('msg').valu
 $('msg').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();$('form').requestSubmit()}});
 $('msg').addEventListener('input',e=>{const t=e.target;t.style.height='';t.style.height=Math.min(t.scrollHeight,160)+'px'});
 $('log').addEventListener('click',e=>{const b=e.target.closest('[data-tog],[data-edit]');if(!b)return;
- if(b.dataset.edit!=null){const m=S.days[cur].log[+b.dataset.edit];m.del=true;$('msg').value=m.text;save();renderAll();$('msg').focus();return}
+ if(b.dataset.edit!=null){const m=S.days[cur].log[+b.dataset.edit];m.del=true;$('msg').value=m.text;$('msg').dispatchEvent(new Event('input'));save();renderAll();$('msg').focus();return}
  const m=S.days[cur].log[+b.dataset.tog];m.del=!m.del;save();renderAll()});
 $('custom').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;delete S.custom[b.dataset.del];save();renderCustom()});
 const shift=n=>{const d=parseKey(cur);d.setDate(d.getDate()+n);const k=keyOf(d);if(k<=today()){cur=k;renderAll();MAC.forEach(([x])=>$('mv-'+x)._v=0);meters();animate($('chat'))}};
@@ -1153,7 +1161,7 @@ $('bgoals').onclick=()=>{const p=phaseOf(today()),g=goalsFor(today());$('gtitle'
  $('gk').value=g.kcal;$('gp').value=g.p;$('gc').value=g.c;$('gf').value=g.f;gsum();openDlg('dgoals')};
 onDlg('dgoals',v=>{if(v!=='ok')return;const n=['gk','gp','gc','gf'].map(i=>+$(i).value);if(n.some(x=>!(x>0)))return;
  const g={kcal:n[0],p:n[1],c:n[2],f:n[3]},p=phaseOf(today());if(p)p.goals=g;else S.goals=g;save();renderAll()});
-$('bclear').onclick=()=>{$('cday').textContent='Limpar só '+(cur===today()?'hoje':cur);$('dclear').showModal()};
+$('bclear').onclick=()=>{$('cday').textContent='Limpar só '+(cur===today()?'hoje':lab(cur));$('dclear').showModal()};
 onDlg('dclear',v=>{
  if(v==='day')delete S.days[cur];else if(v==='all'){S.days={};S.weights=[]}else return;
  save();renderAll()});
