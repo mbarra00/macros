@@ -409,6 +409,7 @@ const FOODS=[
 ['bolachas,bolacha,bolacha maria,bolachas maria',435,7,75,11,7,28],
 ['croissant,croissants',406,8,46,21,60,60],
 ['pastel de nata,pastéis de nata',300,5,37,15,65,65],
+['ovos moles de Aveiro,ovo mole de aveiro,ovos moles,ovo mole',362,8.3,54,13,13,26],
 ['frango,peito de frango,frango grelhado,frango assado',165,31,0,3.6,150,150],
 ['frango cru,peito de frango cru',120,22.5,0,2.6,150,150],
 ['peru,peito de peru,bife de peru',147,30,0,2,120,150],
@@ -431,9 +432,10 @@ const FOODS=[
 ['salmão cru',208,20.4,0,13.4,150,150],
 ['pescada,peixe,peixe branco,filetes de pescada',95,20,0,1.3,150,150],
 ['bacalhau',105,23,0,0.9,150,150],
+['pastel de bacalhau,pastéis de bacalhau,bolinho de bacalhau,bolinhos de bacalhau',253,13,20,13,35,105,'s'],
 ['dourada,robalo',140,24,0,5,150,150],
 ['sardinhas,sardinha',210,25,0,12,50,150],
-['camarão,gambas',99,24,0.2,0.3,100,100],
+['camarão,camarões,gambas,gamba',99,24,0.2,0.3,12,100],
 ['polvo',164,30,4.4,2.1,150,150],
 ['ovo,ovos,ovo cozido,ovos cozidos',150,12.6,0.8,10,50,50],
 ['ovo estrelado,ovos estrelados,ovo frito,ovos fritos,ovos mexidos,ovo mexido',196,13.6,0.8,15,55,55],
@@ -476,6 +478,24 @@ const FOODS=[
 ['melancia',30,0.6,7.6,0.2,300,300,'v',300],
 ['melão',36,0.8,8.2,0.2,250,250,'v',200],
 ['ananás,abacaxi',50,0.5,13,0.1,150,150,'v',100],
+['pêssego,pêssegos',39,0.9,9.5,0.3,150,150,'v'],
+['nectarina,nectarinas',44,1.1,10.6,0.3,140,140,'v'],
+['ameixa,ameixas',46,0.7,11.4,0.3,65,130,'v'],
+['alperce,alperces,damasco,damascos',48,1.4,11,0.4,35,105,'v'],
+['figo,figos',74,0.8,19,0.3,50,100,'v'],
+['cerejas,cereja',63,1.1,16,0.2,8,150,'v'],
+['framboesas,framboesa',52,1.2,12,0.7,4,125,'v'],
+['amoras,amora',43,1.4,9.6,0.5,5,125,'v'],
+['manga,mangas',60,0.8,15,0.4,200,150,'v'],
+['papaia,papaias',43,0.5,11,0.3,300,150,'v'],
+['romã,romãs',83,1.7,18.7,1.2,150,150,'v'],
+['dióspiro,dióspiros',70,0.6,18.6,0.2,170,170,'v'],
+['nêsperas,nêspera',47,0.4,12,0.2,30,150,'v'],
+['maracujá,maracujás',97,2.2,23,0.7,20,40,'v'],
+['toranja,toranjas',42,0.8,10.7,0.1,250,125,'v'],
+['limão,limões',29,1.1,9.3,0.3,60,60,'v'],
+['tâmaras,tâmara',282,2.5,75,0.4,10,30,'v'],
+['passas,uvas passas',299,3.1,79,0.5,0.5,30,'v'],
 ['abacate,abacates',160,2,8.5,15,150,70,'v'],
 ['tomate,tomates',18,0.9,3.9,0.2,120,120,'v'],
 ['salada,alface',15,1.4,2.9,0.2,80,80,'v'],
@@ -490,8 +510,18 @@ const FOODS=[
 ['lentilhas secas',352,24.6,63,1.1,60,60,'v'],
 ['ervilhas',84,5.4,15.6,0.2,100,100,'v'],
 ['sopa,sopa de legumes',40,1.5,6,1.2,300,300,'v'],
-['cogumelos',22,3.1,3.3,0.3,100,100,'v'],
+['cogumelos,cogumelo',22,3.1,3.3,0.3,18,100,'v'],
 ['espinafres',23,2.9,3.6,0.4,100,100,'v'],
+['pepino,pepinos',15,0.7,3.6,0.1,300,100,'v'],
+['pimento,pimentos',26,1,6,0.3,150,75,'v'],
+['cebola,cebolas',40,1.1,9.3,0.1,110,55,'v'],
+['courgette,courgettes,curgete,curgetes,courgete',17,1.2,3.1,0.3,200,150,'v'],
+['beringela,beringelas',25,1,6,0.2,300,150,'v'],
+['abóbora',26,1,6.5,0.1,150,150,'v'],
+['couve,couves,couve flor,couve lombarda,repolho',25,1.9,5,0.3,150,150,'v'],
+['feijão verde',31,1.8,7,0.2,150,150,'v'],
+['espargos,espargo',20,2.2,3.9,0.1,16,100,'v'],
+['milho,milho doce,maçaroca,maçarocas',86,3.3,19,1.4,100,80,'v'],
 ['sumo de laranja,sumo',45,0.7,10.4,0.2,200,200,'l'],
 ['coca cola,coca,refrigerante,sumol',42,0,10.6,0,330,330,'l'],
 ['coca cola zero,coca zero,refrigerante zero',0.3,0,0,0,330,330,'l'],
@@ -503,7 +533,7 @@ const FOODS=[
 ['compota,doce,geleia',250,0.4,62,0.1,20,20],
 ['chocolate,chocolate negro',600,7.8,46,43,10,20],
 ['chocolate de leite',535,7.7,59,30,10,20],
-['pizza,pizzas',266,11,33,10,110,300,'s',110],
+['pizza,pizzas',266,11,33,10,400,300,'s',110],
 ['gelado,gelados',207,3.5,24,11,100,100],
 ['barra de proteína,barra proteica,barras de proteína',350,33,35,11,60,60],
 ['bifana,bifanas',240,15,24,9,180,180,'s'],
@@ -524,10 +554,14 @@ TWINS.forEach(([a,b,la,lb])=>{const f=x=>DB.find(d=>d.aliases[0]===x),tw={key:a,
 const STW={};
 'cru crua crus cruas seco seca secos secas'.split(' ').forEach(w=>STW[w]='raw');
 'cozido cozida cozidos cozidas cozinhado cozinhada cozinhados cozinhadas grelhado grelhada grelhados grelhadas assado assada assados assadas estufado estufada estufados estufadas'.split(' ').forEach(w=>STW[w]='cooked');
+// «1 maçã grande», «2 ovos pequenos»: scales the usual weight of one unit or portion
+const SIZE={grande:1.3,grandes:1.3,pequeno:.75,pequena:.75,pequenos:.75,pequenas:.75,medio:1,media:1,medios:1,medias:1};
+const isMod=w=>STW[w]||SIZE[w];
 
 /* ---------- reading the message ---------- */
-const FILL=new Set('de do da dos das com em a o os as no na nos nas ao aos pouco pouca mais tambem so tipo cerca comi bebi almoco almocei jantar jantei lanche lanchei pequeno ceia hoje agora ontem depois antes treino refeicao pos pre para meu minha meus minhas'.split(' '));
+const FILL=new Set('de do da dos das com em a o os as no na nos nas ao aos pouco pouca mais tambem so tipo cerca comi bebi almoco almocei jantar jantei lanche lanchei ceia hoje agora ontem depois antes treino refeicao pos pre para meu minha meus minhas'.split(' '));
 const UNITS={g:'g',gr:'g',grs:'g',grama:'g',gramas:'g',kg:'kg',ml:'ml',cl:'cl',dl:'dl',l:'l',lt:'l',litro:'l',litros:'l',kcal:'kcal',cal:'kcal',calorias:'kcal',un:'un',uni:'un',unid:'un',unidade:'un',unidades:'un',x:'un',fatia:'fatia',fatias:'fatia',colher:'colher',colheres:'colher',scoop:'scoop',scoops:'scoop',copo:'copo',copos:'copo',lata:'lata',latas:'lata',garrafa:'garrafa',garrafas:'garrafa',pacote:'pacote',pacotes:'pacote',chavena:'chavena',chavenas:'chavena',taca:'taca',tacas:'taca',prato:'prato',pratos:'prato',dose:'dose',doses:'dose',porcao:'dose',porcoes:'dose',tigela:'tigela',tigelas:'tigela',punhado:'punhado',punhados:'punhado'};
+const MASS=['g','ml','kg','l','cl','dl'];
 const CONT={colher:15,scoop:30,copo:250,lata:330,garrafa:500,pacote:200,chavena:200,taca:150,prato:300,tigela:250,punhado:30};
 const MW={p:'p',prot:'p',proteina:'p',proteinas:'p',h:'c',hc:'c',hidratos:'c',carbs:'c',carb:'c',carboidratos:'c',gord:'f',gordura:'f',gorduras:'f',lipidos:'f',fat:'f'};
 const NUMW={um:1,uma:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,meio:.5,meia:.5};
@@ -555,6 +589,7 @@ function tokenize(text){
    out.push({t:'N',v,u:null});continue}
   if(t==='e'||/^[,;+\n\/]$/.test(t)){out.push({t:'S'});continue}
   if(t==='sem'){i++;continue}
+  if(t==='pequeno'&&n1==='almoco'){i++;continue}
   if(FILL.has(t))continue;
   out.push({t:'W',w:t})}
  return out}
@@ -567,7 +602,7 @@ function chunks(toks){const first=toks.find(t=>t.t!=='S'),mode=first&&first.t===
   if(t.t==='N'){if(mode==='qn'){if(cur&&(cur.words.length||cur.spec))close();get().q=t}
    else if(cur&&cur.words.length&&!cur.q)cur.q=t;else{close();get().q=t}continue}
   // «frango 200g cru»: a raw/cooked word after the quantity still belongs to that food
-  if(cur&&cur.words.length&&(cur.spec||(mode==='nq'&&cur.q))&&!STW[t.w])close();
+  if(cur&&cur.words.length&&(cur.spec||(mode==='nq'&&cur.q))&&!isMod(t.w))close();
   get().words.push(t.w)}
  close();return{mode,ch}}
 function buildIndex(){const idx=new Map();
@@ -594,7 +629,7 @@ function gramsOf(food,q){
   case null:case'un':return{g:food?v*food.unit:null,lab:fmt(v,1)+' un.',n:v};
   case'dose':return{g:food?v*food.portion:null,lab:fmt(v,1)+(v>1?' doses':' dose'),n:v};
   case'fatia':return{g:v*(food?(food.slice||(food.unit<=30?food.unit:30)):30),lab:fmt(v,1)+(v>1?' fatias':' fatia'),n:v};
-  default:{const per=food&&food.unit&&q.u!=='colher'&&q.u!=='punhado'?food.unit:CONT[q.u];return{g:v*per,lab:fmt(v,1)+' '+q.u+(v>1?'s':''),n:v}}}}
+  default:{const per=food&&food.unit&&!food.noUnit&&q.u!=='colher'&&q.u!=='punhado'?food.unit:CONT[q.u];return{g:v*per,lab:fmt(v,1)+' '+q.u+(v>1?'s':''),n:v}}}}
 function macrosFor(food,g,spec){
  const b=food&&g!=null?{kcal:food.kcal*g/100,p:food.p*g/100,c:food.c*g/100,f:food.f*g/100}:null;
  if(!spec)return b;
@@ -606,20 +641,29 @@ function macrosFor(food,g,spec){
    miss.forEach((k,i)=>r[k]=rem*w[i]/tot/E[k])}}
  else r.kcal=4*r.p+4*r.c+9*r.f;
  return r}
-async function lookupOFF(q){
+// does a product's name hold every word asked for? «ovo mole aveiro» → «Ovos Moles de Aveiro»
+const covers=(name,ws)=>{const nw=wordsOf(name);return ws.every(w=>nw.some(p=>eqw(w,p)||near(w,p)||sing(w).length>=3&&p.startsWith(sing(w))))};
+// strict: only a product whose name holds every word. Without a serving size, one unit counts as 100 g (noUnit)
+async function lookupOFF(q,strict){
  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),7000);
  try{const url='https://world.openfoodfacts.org/cgi/search.pl?search_terms='+encodeURIComponent(q)+'&search_simple=1&action=process&json=1&page_size=10&fields=product_name,brands,nutriments,serving_quantity&lc=pt';
   const r=await fetch(url,{signal:ctl.signal});if(!r.ok)return null;const j=await r.json();
-  const p=(j.products||[]).find(p=>p.product_name&&p.nutriments&&p.nutriments['energy-kcal_100g']!=null);if(!p)return null;
-  const n=p.nutriments,sv=+p.serving_quantity||100,brand=(p.brands||'').split(',')[0].trim();
-  return{name:cap(String(p.product_name).slice(0,60))+(brand?' ('+brand.slice(0,30)+')':''),kcal:+n['energy-kcal_100g']||0,p:+n.proteins_100g||0,c:+n.carbohydrates_100g||0,f:+n.fat_100g||0,unit:sv,portion:sv,salty:(+n.salt_100g||0)>=1.25,src:'Open Food Facts',off:true}}
+  const ok=(j.products||[]).filter(p=>p.product_name&&p.nutriments&&p.nutriments['energy-kcal_100g']!=null),ws=wordsOf(q);
+  const p=ok.find(p=>covers(p.product_name,ws))||(strict?null:ok[0]);if(!p)return null;
+  const n=p.nutriments,sv=+p.serving_quantity,unit=sv>0&&sv<=1000?sv:100,brand=(p.brands||'').split(',')[0].trim();
+  return{name:cap(String(p.product_name).slice(0,60))+(brand?' ('+brand.slice(0,30)+')':''),kcal:+n['energy-kcal_100g']||0,p:+n.proteins_100g||0,c:+n.carbohydrates_100g||0,f:+n.fat_100g||0,unit,portion:unit,noUnit:unit!==sv,salty:(+n.salt_100g||0)>=1.25,src:'Open Food Facts',off:true}}
  catch(e){return null}finally{clearTimeout(t)}}
 
-/* picks the raw or cooked version of each food. A lone «cru», «seca», «cozido»… sits next to the food it describes.
+/* picks the raw or cooked version of each food. A lone «cru», «seca», «cozido»… sits next to the food it describes,
+   and so does a size («grande», «pequena»), kept on the food as zw.
    learn: remember the version named, so «arroz» alone means the same next time */
 function cookState(segs,learn,info){const out=[];
- segs.forEach((s,i)=>{const st=!s.food&&s.words.length&&s.words.every(w=>STW[w])?STW[s.words.at(-1)]:null;
-  if(st){const prev=out.at(-1),tgt=prev?.food?.tw?prev:segs[i+1]?.food?.tw?segs[i+1]:null;if(tgt){tgt.st=st;return}}
+ segs.forEach((s,i)=>{
+  if(!s.food&&s.words.length&&s.words.every(isMod)){
+   const st=s.words.map(w=>STW[w]).filter(Boolean).at(-1),zw=s.words.filter(w=>SIZE[w]).at(-1),prev=out.at(-1),next=segs[i+1];
+   const tS=st&&(prev?.food?.tw?prev:next?.food?.tw?next:null),tZ=zw&&(prev?.food?prev:next?.food?next:null);
+   if(tS)tS.st=st;if(tZ)tZ.zw=zw;
+   if((!st||tS)&&(!zw||tZ))return}
   out.push(s)});
  return out.map(s=>{const tw=s.food?.tw;if(!tw)return s;const st=s.st||s.words.map(w=>STW[w]).find(Boolean),was=S.cook[tw.key];
   if(st){if(learn){if(st!==(was||'cooked'))info.learned.push([tw,st]);S.cook[tw.key]=st}return{...s,food:tw[st]}}
@@ -627,21 +671,32 @@ function cookState(segs,learn,info){const out=[];
   return{...s,food:tw[was||'cooked']}})}
 // dry: a preview that must not learn foods from half-typed label values
 async function analyse(text,online,dry){
- const toks=tokenize(text),{mode,ch}=chunks(toks),idx=buildIndex(),items=[],notes=[],typical=[],saved=[],missing=[],cook={assumed:[],learned:[]};
- for(const c of ch){const segs=cookState(c.words.length?segment(c.words,idx):[{food:null,words:[]}],!dry,cook);
-  segs.forEach((s,i)=>items.push({food:s.food,words:s.words,q:c.q&&(mode==='qn'?i===0:i===segs.length-1)?c.q:null,spec:i===segs.length-1?c.spec:null}))}
+ const toks=tokenize(text),{mode,ch}=chunks(toks),idx=buildIndex(),items=[],notes=[],typical=[],saved=[],missing=[],perU=[],cook={assumed:[],learned:[]};
+ for(const c of ch){let segs=c.words.length?segment(c.words,idx):[{food:null,words:[]}];
+  // a known food next to words the app doesn't know may be one product: «ovo mole de Aveiro» is not an egg plus something else.
+  // Ask Open Food Facts for the whole name first; keep the split if no product carries every word.
+  if(online&&!dry&&!c.spec&&segs.some(s=>s.food)&&segs.some(s=>!s.food&&!s.words.every(isMod))){
+   const ws=c.words.filter(w=>!isMod(w)),mods=c.words.filter(isMod),key=ws.join(' '),f=await lookupOFF(key,true);
+   if(f){S.custom[key]=Object.assign({},f,{name:key,label:f.name});notes.push(`«${cap(key)}» veio do Open Food Facts: ${f.name}. Confirma no rótulo.`);
+    segs=[{food:S.custom[key],words:ws},...(mods.length?[{food:null,words:mods}]:[])]}}
+  segs=cookState(segs,!dry,cook);
+  segs.forEach((s,i)=>items.push({food:s.food,words:s.words,zw:s.zw,q:c.q&&(mode==='qn'?i===0:i===segs.length-1)?c.q:null,spec:i===segs.length-1?c.spec:null}))}
+ // a size word with no food next to it says nothing on its own
+ for(let i=items.length-1;i>=0;i--)if(!items[i].food&&!items[i].spec&&items[i].words.length&&items[i].words.every(isMod))items.splice(i,1);
  for(const it of items){if(!it.food&&!it.spec&&it.words.length&&online){const key=it.words.join(' ');const f=await lookupOFF(key);
   if(f){it.food=f;S.custom[key]=Object.assign({},f,{name:key,label:f.name});notes.push(`«${cap(key)}» veio do Open Food Facts: ${f.name}. Confirma no rótulo.`)}}}
  const rows=[];
- for(const it of items){const f=it.food,gq=gramsOf(f,it.q),m=macrosFor(f,gq.g,it.spec);
-  const nm=cap(f?(f.label||f.name):(it.words.join(' ')||'alimento'));
+ for(const it of items){const f=it.food,gq=gramsOf(f,it.q),isMass=it.q&&MASS.includes(it.q.u);
+  if(it.zw&&gq.g!=null&&!isMass){gq.g*=SIZE[it.zw];if(gq.lab&&!gq.typical)gq.lab+=' '+it.zw}
+  const m=macrosFor(f,gq.g,it.spec),nm=cap(f?(f.label||f.name):(it.words.join(' ')||'alimento'));
   if(!m){missing.push(nm);rows.push({name:nm,unk:true});continue}
+  if(f&&f.noUnit&&!it.spec&&it.q&&(it.q.u==null||it.q.u==='un'||it.q.u==='dose'))perU.push([nm.replace(/ \([^)]*\)$/,''),it.words.join(' ')]);
   const unit=f&&f.liq?' ml':' g',qty=[gq.lab&&!gq.typical?gq.lab:'',gq.g!=null?fmt(gq.g)+unit:''].filter(Boolean).join(', ');
   if(gq.typical)typical.push(nm.toLowerCase());
   rows.push({name:nm+(qty?' ('+qty+')':''),kcal:+m.kcal.toFixed(0),p:+m.p.toFixed(1),c:+m.c.toFixed(1),f:+m.f.toFixed(1),src:it.spec?(f?'rótulo + '+f.src:'rótulo'):f.src,salty:!!(f&&f.salty),veg:!!(f&&f.veg)});
   if(it.spec&&it.spec.kcal!=null&&it.words.length&&!dry){
    // store per 100 g; with no known weight, 100 "g" stands for one unit
-   const key=it.words.join(' '),mass=it.q&&['g','ml','kg','l','cl','dl'].includes(it.q.u);
+   const key=it.words.join(' '),mass=isMass;
    const k=gq.g!=null?100/gq.g:1/(gq.n||1),unitG=gq.g!=null?(mass?gq.g:gq.g/(gq.n||1)):100;
    S.custom[key]={name:key,kcal:m.kcal*k,p:m.p*k,c:m.c*k,f:m.f*k,unit:unitG,portion:unitG,src:'os teus alimentos',liq:!!(f&&f.liq)};saved.push(key)}}
  const lc=s=>s.toLowerCase(),and=a=>a.join(', ').replace(/, ([^,]*)$/,' e $1');
@@ -649,6 +704,7 @@ async function analyse(text,online,dry){
   notes.push(`Contei ${and(a.map(t=>t.key))} com o peso já cozinhado. Se pesaste em cru, escreve «${lc(a[0].raw.name)}» e a app passa a usar esse valor.`)}
  cook.learned.forEach(([t,st])=>notes.push(`A partir de agora, «${t.key}» sem mais nada conta como ${lc(t[st].name.slice(t.key.length+1))}.`));
  if(typical.length)notes.push('Sem quantidade, usei uma porção típica: '+typical.join(', ')+'.');
+ if(perU.length)notes.push(`Não sei quanto pesa uma unidade de ${and(perU.map(x=>'«'+x[0]+'»'))}: contei 100 g cada. Da próxima vez escreve o peso (ex.: «30g ${perU[0][1]||lc(perU[0][0])}»).`);
  if(missing.length)notes.push(`Não encontrei: ${missing.join(', ')}. Escreve os valores do rótulo (ex.: «${missing[0].toLowerCase()} 150kcal 10g proteína») e fico a saber para a próxima.`);
  if(saved.length)notes.push('Guardei nos teus alimentos: '+saved.join(', ')+'.');
  return{rows,notes}}
@@ -717,7 +773,9 @@ function evaluate(m,before,g,h,rows){
 let S={goals:{kcal:2850,p:160,c:395,f:70},days:{},weights:[],custom:{},phases:[],meals:[],cook:{},train:{}};
 let cur=today(),busy=false,shown={},animK=true,animW=true,avgSel=null;
 const LS='macros-app-v1';
-const load=()=>{try{const v=JSON.parse(localStorage.getItem(LS)||'null');if(v)S=Object.assign(S,v);S.custom=S.custom||{};S.phases=S.phases||[];S.meals=S.meals||[];S.cook=S.cook||{};S.train=S.train||{}}catch(e){}};
+const load=()=>{try{const v=JSON.parse(localStorage.getItem(LS)||'null');if(v)S=Object.assign(S,v);S.custom=S.custom||{};S.phases=S.phases||[];S.meals=S.meals||[];S.cook=S.cook||{};S.train=S.train||{};
+ // foods found online before v10 kept no note of a missing serving size: 100 g per unit was that guess
+ Object.values(S.custom).forEach(f=>{if(f.off&&f.noUnit==null&&f.unit===100)f.noUnit=true})}catch(e){}};
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 const day=k=>S.days[k]||(S.days[k]={log:[]});
 const meals=k=>(S.days[k]?.log||[]).filter(e=>e.k==='m'&&!e.del);
@@ -1101,7 +1159,7 @@ onDlg('dclear',v=>{
  save();renderAll()});
 $('bexp').onclick=exportData;$('bimp').onclick=()=>$('fimp').click();
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(!henc)loadHist();if(cur!==today()){cur=today();renderAll()}});
-window.macrosTest=t=>analyse(t,false);
+window.macrosTest=(t,online)=>analyse(t,!!online,!online);
 
 /* ---------- start ---------- */
 load();
