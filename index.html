@@ -585,7 +585,7 @@ TWINS.forEach(([a,b,la,lb])=>{const f=x=>DB.find(d=>d.aliases[0]===x),tw={key:a,
  tw.cooked.name=la;tw.raw.name=lb;tw.cooked.tw=tw.raw.tw=tw;tw.cooked.state='cooked';tw.raw.state='raw'});
 const STW={};
 'cru crua crus cruas seco seca secos secas'.split(' ').forEach(w=>STW[w]='raw');
-'cozido cozida cozidos cozidas cozinhado cozinhada cozinhados cozinhadas grelhado grelhada grelhados grelhadas assado assada assados assadas estufado estufada estufados estufadas'.split(' ').forEach(w=>STW[w]='cooked');
+'frito frita fritos cozido cozida cozidos cozidas cozinhado cozinhada cozinhados cozinhadas grelhado grelhada grelhados grelhadas assado assada assados assadas estufado estufada estufados estufadas'.split(' ').forEach(w=>STW[w]='cooked');
 // «1 maçã grande», «2 ovos pequenos»: scales the usual weight of one unit or portion
 const SIZE={grande:1.3,grandes:1.3,pequeno:.75,pequena:.75,pequenos:.75,pequenas:.75,medio:1,media:1,medios:1,medias:1};
 const isMod=w=>STW[w]||SIZE[w];
@@ -610,6 +610,7 @@ const near=(a,b)=>a.length>=5&&b.length>=5&&lev1(sing(a),sing(b));
 function tokenize(text){
  const s=norm(text).replace(/(\d)([a-z])/g,'$1 $2').replace(/([a-z])(\d)/g,'$1 $2');
  const raw=s.match(/\d+(?:[.,]\d+)?|[a-z]+|[,;+\n\/]/g)||[],out=[];
+ let com=false; // the next word came after «com»: «pão com queijo» is two foods, «pão de queijo» may be one
  for(let i=0;i<raw.length;i++){const t=raw[i],n1=raw[i+1],n2=raw[i+2],isNum=/^\d/.test(t);
   // «meia de leite» is a coffee with milk, not half a milk
   if(isNum||(NUMW[t]!=null&&n1&&/^[a-z]/.test(n1)&&!MW[n1]&&n1!=='e'&&!(t==='meia'&&n1==='de'&&n2==='leite'))){
@@ -620,11 +621,12 @@ function tokenize(text){
     out.push({t:'N',v,u});i++;continue}
    if(isNum&&n1&&MW[n1]){out.push({t:'M',k:MW[n1],v});i++;continue}
    out.push({t:'N',v,u:null});continue}
-  if(t==='e'||/^[,;+\n\/]$/.test(t)){out.push({t:'S'});continue}
+  if(t==='e'||/^[,;+\n\/]$/.test(t)){out.push({t:'S'});com=false;continue}
   if(t==='sem'){i++;continue}
   if(t==='pequeno'&&n1==='almoco'){i++;continue}
+  if(t==='com'){com=true;continue}
   if(FILL.has(t))continue;
-  out.push({t:'W',w:t})}
+  out.push({t:'W',w:t,com});com=false}
  return out}
 function chunks(toks){const first=toks.find(t=>t.t!=='S'),mode=first&&first.t==='N'?'qn':'nq',ch=[];let cur=null;
  const close=()=>{if(cur&&(cur.words.length||cur.spec))ch.push(cur);cur=null};
@@ -636,7 +638,7 @@ function chunks(toks){const first=toks.find(t=>t.t!=='S'),mode=first&&first.t===
    else if(cur&&cur.words.length&&!cur.q)cur.q=t;else{close();get().q=t}continue}
   // «frango 200g cru»: a raw/cooked word after the quantity still belongs to that food
   if(cur&&cur.words.length&&(cur.spec||(mode==='nq'&&cur.q))&&!isMod(t.w))close();
-  get().words.push(t.w)}
+  const c=get();if(t.com)(c.coms||(c.coms=new Set)).add(c.words.length);c.words.push(t.w)}
  close();return{mode,ch}}
 function buildIndex(){const idx=new Map();
  const add=(alias,food,pri)=>{const ws=wordsOf(alias);if(!ws.length)return;const k=sing(ws[0]);if(!idx.has(k))idx.set(k,[]);idx.get(k).push({ws,food,pri})};
@@ -644,7 +646,8 @@ function buildIndex(){const idx=new Map();
  DB.forEach(f=>f.aliases.forEach(a=>add(a,f,0)));Object.values(S.custom).forEach(f=>add(f.name,f,f.off?-1:1));return idx}
 function segment(words,idx){const n=words.length,best=Array(n+1),keys=[...idx.keys()];best[n]={u:0,p:0,seg:[]};
  for(let i=n-1;i>=0;i--){const cand=[],w=words[i];
-  const opts=[...(idx.get(sing(w))||[]),...(w.length>=5?keys.filter(k=>k!==sing(w)&&near(k,w)).flatMap(k=>idx.get(k)):[])];
+  // no food's name starts with «cru», «frito» or «grande»: so «frango frito» is never chicken plus «fritas»
+  const opts=isMod(w)?[]:[...(idx.get(sing(w))||[]),...(w.length>=5?keys.filter(k=>k!==sing(w)&&near(k,w)).flatMap(k=>idx.get(k)):[])];
   for(const m of opts){const L=m.ws.length;if(i+L>n)continue;let ok=true,fz=0;
    for(let j=0;j<L;j++){if(eqw(words[i+j],m.ws[j]))continue;if(near(words[i+j],m.ws[j])){fz++;continue}ok=false;break}
    if(ok){const b=best[i+L];cand.push({u:b.u,p:b.p-m.pri+fz,seg:[{food:m.food,words:m.ws},...b.seg]})}}
@@ -688,6 +691,68 @@ async function lookupOFF(q,strict){
   return{name:cap(String(p.product_name).slice(0,60))+(brand?' ('+brand.slice(0,30)+')':''),kcal:+n['energy-kcal_100g']||0,p:+n.proteins_100g||0,c:+n.carbohydrates_100g||0,f:+n.fat_100g||0,unit,portion:unit,noUnit:unit!==sv,salty:(+n.salt_100g||0)>=1.25,src:'Open Food Facts',off:true}}
  catch(e){return null}finally{clearTimeout(t)}}
 
+/* ---------- TACO: Tabela Brasileira de Composição de Alimentos (NEPA/UNICAMP, 4.ª ed.) ----------
+   taco.json holds its 597 foods per 100 g: [name, kcal, protein, carbs, fat, category, 1 if sodium ≥ 500 mg].
+   It is fetched the first time a message has a food the app's own table doesn't know, and searched
+   before Open Food Facts. Nothing found there is stored: the table is always at hand. */
+let TACO=null,tacoReq=null;
+// Portuguese words for what TACO names the Brazilian way
+const T_SYN={paes:'pao',sumo:'suco',sumos:'suco',ananas:'abacaxi',bolacha:'biscoito',bolachas:'biscoito',fiambre:'presunto',papaia:'mamao',courgette:'abobrinha',aipim:'mandioca',macaxeira:'mandioca',mandioquinha:'baroa',strogonoff:'estrogonofe',stroganoff:'estrogonofe',esparguete:'macarrao',mozzarella:'mozarela',cachaca:'aguardente',frade:'fradinho',coca:'cola'};
+// words that say little about which food it is, and words for a processed form of it
+const T_LIGHT=new Set('inteiro inteira natural fresco fresca semente casca pele file posta pronto pronta cremoso cremosa tradicional carne bovina bovino pre'.split(' '));
+const T_HEAVY=new Set('extrato molho pure doce suco concentrado farinha po enlatado enlatada conserva calda industrializado industrializada mistura tablete chips instantaneo'.split(' '));
+const T_RAW=w=>/^crua?s?$/.test(w),T_COOK=w=>/^(cozid|grelhad|assad|frit|refogad|estufad|cozinhad)/.test(w);
+// the weight of one, for foods people count; the rest stay at 100 g and the note asks for the weight
+const T_UNIT=[[/codorna/,10],[/^ovo, de galinha, clara/,30],[/^ovo, de galinha, gema/,17],[/^ovo, de galinha/,50],[/^coxinha/,70],[/^pastel, de/,80],[/^quibe/,70],[/^empada/,50],[/^croquete/,35],[/almondegas/,25],[/^hamburguer/,90],[/^pao, de queijo/,30],[/^pao, trigo, frances/,50],[/^tapioca/,100],[/^bolinho/,30],[/^kiwi/,75],[/^caqui/,150],[/^goiaba, (branca|vermelha)/,120],[/^(mexerica|tangerina), \w+, crua/,120],[/^caju, cru/,80],[/^carambola/,90],[/^linguica/,70],[/^pacoca/,20],[/^pe de moleque/,25],[/^quindim/,35],[/wafer/,9],[/^biscoito, doce, recheado/,13],[/maisena/,5],[/cream cracker/,7]];
+// a typical portion by TACO category, for a food with no quantity
+const T_PORTION=[100,100,100,10,150,150,150,250,50,20,10,30,250,100,30];
+function tacoFood([name,kcal,p,c,f,cat,salt]){const n=norm(name),nw=wordsOf(name).filter(w=>!/\d/.test(w)),u=T_UNIT.find(([re])=>re.test(n));
+ const liq=cat===7||/\b(suco|fluido)\b/.test(n)||/^(leite|bebida lactea)\b/.test(n)&&!/\b(po|condensado)\b/.test(n);
+ // a drink counted as «1 guaraná» is a can or a glass
+ const one=u?u[1]:liq?(/aguardente|leite, de coco/.test(n)?50:/refrigerante/.test(n)?330:250):null;
+ const portion=one||(cat===6&&/^(queijo|creme)|\b(po|condensado)\b/.test(n)?30:T_PORTION[cat]||100);
+ return{name,kcal,p,c,f,cat,nw,st:nw.some(T_RAW)?'raw':nw.some(T_COOK)?'cooked':null,fried:nw.some(w=>/^frit/.test(w)),
+  unit:one||100,portion,noUnit:!one,liq,salty:!!salt,src:'TACO',taco:true,
+  veg:(cat===1||cat===2)&&!/\b(farinha|fecula|polvilho|biscoito|pao|chips|frit\w*|nhoque|farofa|doce|calda|suco|concentrado|extrato|molho|pure)\b/.test(n)}}
+function loadTaco(){return tacoReq||(tacoReq=fetch('taco.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>TACO=d.foods.map(tacoFood)).catch(()=>{tacoReq=null;return null}))}
+/* every word asked for must be in the name («mandioca cozida» → «Mandioca, cozida»). A raw or cooked word picks
+   that version; without one, the cooked one, as with the app's own foods (fruit and nuts are only ever raw).
+   Fewest other words wins, and a name that starts with the first word asked for. max: the score to accept */
+function tacoFind(words,max=Infinity,head=false){if(!TACO)return null;
+ // «cru», «cozido», «grelhado»… only pick the version; any other word («frito», «refogada») must be in the name
+ const ws=words.filter(w=>!SIZE[w]),stw=ws.filter(w=>STW[w]),need=ws.filter(w=>!STW[w]);
+ if(!need.length)return null;
+ const us=stw.length?STW[stw.at(-1)]:null,fry=need.some(w=>/^frit/.test(w));
+ const hit=(u,p)=>eqw(u,p)||near(u,p)||sing(u).length>=5&&p.startsWith(sing(u))||u.endsWith('es')&&eqw(u.slice(0,-2),p),has=(u,p)=>hit(u,p)||!!T_SYN[u]&&hit(T_SYN[u],p);
+ let best=null,bs=Infinity;
+ for(const e of TACO){
+  if(!need.every(u=>e.nw.some(p=>has(u,p))))continue;
+  // several words: the name must be about one of them, so «frango frito» is never «Coxinha de frango, frita»
+  if(head&&!(e.nw[0]&&ws.some(u=>has(u,e.nw[0]))))continue;
+  let s=0;
+  for(const p of e.nw)if(!T_RAW(p)&&!T_COOK(p)&&!ws.some(u=>has(u,p)))s+=T_LIGHT.has(p)?.3:T_HEAVY.has(p)?1.5:1;
+  if(us)s+=e.st===us?(stw.every(u=>e.nw.some(p=>eqw(u,p)||near(u,p)))?0:.3):e.st?2:.4;
+  else s+=(e.st==='raw'&&e.cat!==2&&e.cat!==14?.5:0)+(e.fried&&!fry?.3:0);
+  if(e.nw[0]&&has(need[0],e.nw[0]))s-=.5;
+  if(s<bs){bs=s;best=e}}
+ return bs<=max?best:null}
+const tacoSeg=(e,ws,at)=>({food:e,words:ws.filter(w=>!SIZE[w]),zw:ws.filter(w=>SIZE[w]).at(-1),at});
+/* a chunk's foods the app doesn't know, through TACO: the whole chunk first («feijão tropeiro»), then each unknown
+   piece with the food before or after it («batata frita»), then alone. A piece right after a food with no «com»
+   («bolacha maria») is more likely a kind of that food than a food of its own, so it doesn't go alone. */
+function viaTaco(segs,c){
+ const unk=s=>!s.food&&s.words.length&&!s.words.every(isMod),foods=segs.filter(s=>s.food);
+ if(foods.length&&segs.some(unk)){const e=tacoFind(c.words,1.5,true);if(e)return[tacoSeg(e,c.words,0)]}
+ // two foods TACO knows as one dish: «pão de queijo», «iogurte de morango» (never «pão com queijo»)
+ else if(foods.length>1&&!c.coms){const e=tacoFind(c.words,.5,true);if(e)return[tacoSeg(e,c.words,0)]}
+ for(let i=0;i<segs.length;i++){const s=segs[i];if(!unk(s)&&!s.food?.off)continue;
+  const p=segs[i-1]?.food&&!segs[i-1].food.taco?segs[i-1]:null,n=segs[i+1]?.food&&!segs[i+1].food.taco?segs[i+1]:null;let e;
+  if(p&&(e=tacoFind([...p.words,...s.words],1.5,true))){segs.splice(i-1,2,tacoSeg(e,[...p.words,...s.words],p.at));i--;continue}
+  if(n&&(e=tacoFind([...s.words,...n.words],1.5,true))){segs.splice(i,2,tacoSeg(e,[...s.words,...n.words],s.at));continue}
+  const kind=i>0&&segs[i-1].food&&!segs[i-1].food.hold&&!c.coms?.has(s.at);
+  if(!kind&&(e=tacoFind(s.words)))segs[i]=tacoSeg(e,s.words,s.at)}
+ return segs}
+
 /* picks the raw or cooked version of each food. A lone «cru», «seca», «cozido»… sits next to the food it describes,
    and so does a size («grande», «pequena»), kept on the food as zw.
    learn: remember the version named, so «arroz» alone means the same next time */
@@ -708,6 +773,10 @@ function cookState(segs,learn,info){const out=[];
 async function analyse(text,online,dry){
  const toks=tokenize(text),{mode,ch}=chunks(toks),idx=buildIndex(),items=[],notes=[],typical=[],saved=[],missing=[],perU=[],cook={assumed:[],learned:[]};
  for(const c of ch){let segs=c.words.length?segment(c.words,idx):[{food:null,words:[]}];
+  let at=0;segs.forEach(s=>{s.at=at;at+=s.words.length}); // where each piece starts, to know if «com» came before it
+  // what the app doesn't know, an earlier Open Food Facts guess, or two foods that may be one dish: look in TACO
+  if(segs.some(s=>!s.food&&s.words.length&&!s.words.every(isMod)||s.food?.off)||!c.coms&&segs.filter(s=>s.food).length>1)await loadTaco();
+  if(TACO)segs=viaTaco(segs,c);
   // a known food next to words the app doesn't know may be one product: «ovo mole de Aveiro» is not an egg plus something else.
   // Ask Open Food Facts for the whole name first; keep the split if no product carries every word.
   if(online&&!dry&&!c.spec&&segs.some(s=>s.food)&&segs.some(s=>!s.food&&!s.words.every(isMod))){
@@ -715,8 +784,9 @@ async function analyse(text,online,dry){
    if(f){S.custom[key]=Object.assign({},f,{name:key,label:f.name});notes.push(`«${cap(key)}» veio do Open Food Facts: ${f.name}. Confirma no rótulo.`);
     segs=[{food:S.custom[key],words:ws},...(mods.length?[{food:null,words:mods}]:[])]}}
   segs=cookState(segs,!dry,cook);
-  // «sopa de abóbora», «sumo de manga», «gelado de morango»: the fruit or vegetable right after it is the flavour, not a second food
-  const hi=segs.findIndex(s=>s.food?.hold);if(hi>=0&&segs[hi+1]?.food?.veg)segs=segs.filter((s,i)=>i!==hi+1);
+  // «sopa de abóbora», «sumo de manga», «gelado de morango»: the fruit or vegetable right after it is the flavour, not a second food.
+  // After «com» it is a food of its own: «sopa com salada»
+  const hi=segs.findIndex(s=>s.food?.hold);if(hi>=0&&segs[hi+1]?.food?.veg&&!c.coms?.has(segs[hi+1].at))segs=segs.filter((s,i)=>i!==hi+1);
   segs.forEach((s,i)=>items.push({food:s.food,words:s.words,zw:s.zw,q:c.q&&(mode==='qn'?i===0:i===segs.length-1)?c.q:null,spec:i===segs.length-1?c.spec:null}))}
  // a size word with no food next to it says nothing on its own
  for(let i=items.length-1;i>=0;i--)if(!items[i].food&&!items[i].spec&&items[i].words.length&&items[i].words.every(isMod))items.splice(i,1);
@@ -729,14 +799,14 @@ async function analyse(text,online,dry){
   if(!m){missing.push(nm);rows.push({name:nm,unk:true});continue}
   if(f&&f.noUnit&&!it.spec&&it.q&&(it.q.u==null||it.q.u==='un'||it.q.u==='dose'))perU.push([nm.replace(/ \([^)]*\)$/,''),it.words.join(' ')]);
   const unit=f&&f.liq?' ml':' g',qty=[gq.lab&&!gq.typical?gq.lab:'',gq.g!=null?fmt(gq.g)+unit:''].filter(Boolean).join(', ');
-  if(gq.typical)typical.push(nm.toLowerCase());
+  if(gq.typical)typical.push(nm.includes(',')?'«'+nm+'»':nm.toLowerCase()); // TACO names have commas of their own
   rows.push({name:nm+(qty?' ('+qty+')':''),kcal:+m.kcal.toFixed(0),p:+m.p.toFixed(1),c:+m.c.toFixed(1),f:+m.f.toFixed(1),src:it.spec?(f?'rótulo + '+f.src:'rótulo'):f.src,salty:!!(f&&f.salty),veg:!!(f&&f.veg)});
   if(it.spec&&it.spec.kcal!=null&&it.words.length&&!dry){
    // store per 100 g; with no known weight, 100 "g" stands for one unit
    const key=it.words.join(' '),mass=isMass;
    const k=gq.g!=null?100/gq.g:1/(gq.n||1),unitG=gq.g!=null?(mass?gq.g:gq.g/(gq.n||1)):100;
    S.custom[key]={name:key,kcal:m.kcal*k,p:m.p*k,c:m.c*k,f:m.f*k,unit:unitG,portion:unitG,src:'os teus alimentos',liq:!!(f&&f.liq)};saved.push(key)}}
- const lc=s=>s.toLowerCase(),and=a=>a.join(', ').replace(/, ([^,]*)$/,' e $1');
+ const lc=s=>s.toLowerCase(),and=a=>a.length>1?a.slice(0,-1).join(', ')+' e '+a.at(-1):a.join(''); // names may hold commas
  if(cook.assumed.length){const a=[...new Set(cook.assumed)];
   notes.push(`Contei ${and(a.map(t=>t.key))} com o peso já cozinhado. Se pesaste em cru, escreve «${lc(a[0].raw.name)}» e a app passa a usar esse valor.`)}
  cook.learned.forEach(([t,st])=>notes.push(`A partir de agora, «${t.key}» sem mais nada conta como ${lc(t[st].name.slice(t.key.length+1))}.`));
