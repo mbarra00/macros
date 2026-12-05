@@ -208,6 +208,17 @@ dialog textarea{display:block;width:100%;min-height:180px;margin:12px 0 4px;bord
 .split li i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--x)}
 .split li b{font-variant-numeric:tabular-nums}
 .split li small{color:var(--mut);font-size:13px}
+/* finishing the day: a small pill at the top left of the chat, above the log; the summary card closes the day's log */
+.logw{flex:1;min-height:0;display:flex;flex-direction:column}
+.fin{flex:none;align-self:flex-start;margin:12px 0 0 4px;display:flex;align-items:center;gap:6px;height:32px;padding:0 14px 0 10px;border:0;border-radius:999px;background:var(--card);color:var(--p);box-shadow:0 4px 16px var(--sh);font:600 13px/1 var(--sans);cursor:pointer;transition:background .3s,color .3s,transform .3s var(--spring)}
+.fin[hidden]{display:none}
+.fin:active{transform:scale(.92)}
+.fin svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.fin[aria-pressed=true]{background:var(--grad);color:#fff}
+.fin.pop{animation:pop .45s var(--spring)}
+.fsum{display:grid;gap:4px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums}
+.fsum b{font-weight:600;margin-right:4px}
+.fsum+.note{margin-top:6px}
 .tdee .bar{height:12px;margin:12px 0 6px}
 .tdee .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .tdee .st{padding:12px}
@@ -229,6 +240,7 @@ dialog textarea{display:block;width:100%;min-height:180px;margin:12px 0 4px;bord
 #chat.an .bar i{animation:fill 1.1s var(--ease) both;animation-delay:calc(var(--j)*70ms + 200ms)}
 #chat.an #log>*{animation:rise .6s var(--ease) both;animation-delay:calc(var(--i,0)*70ms + 140ms)}
 #chat.an.slide form.send{animation:up .75s var(--spring) both .25s}
+#chat.an .fin{animation:pop .5s var(--spring) both .3s}
 #log>.u.new{animation:bub .55s var(--spring) both;transform-origin:100% 100%}
 #log>.a.new{animation:rise .65s var(--ease) both}
 .sheet.an{animation:inR .65s var(--ease) both}
@@ -280,7 +292,7 @@ svg.an .goal{animation:fade .7s ease both .7s}
  <div class="pane" id="chat">
   <div class="meters" id="meters"></div>
   <div class="hban" id="hban" hidden><div><b>O teu diário (<span id="hn">81</span> dias)</b><small>Está pronto a importar. Precisas do código.</small></div><button class="btn" id="hgo">Importar</button><button class="ib" id="hx" aria-label="Agora não">×</button></div>
-  <div id="log"></div>
+  <div class="logw"><button class="fin" id="dfin" aria-pressed="false" hidden></button><div id="log"></div></div>
   <form class="send" id="form"><textarea id="msg" rows="1" placeholder="O que comeste?" aria-label="O que comeste?"></textarea><button class="sendb" id="go" aria-label="Enviar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></form>
  </div>
  <aside id="side" class="sheet">
@@ -833,12 +845,25 @@ function dayDonut(k,i){const t=totals(k),E=[['p',4,'Proteína'],['c',4,'Hidratos
  const kc=E.map(([x,e])=>t[x]*e),sum=kc.reduce((a,b)=>a+b,0);if(sum<=0)return'';
  const g=goalsFor(k),gp=pct100(E.map(([x,e])=>g[x]*e)),pc=kc.map(v=>v/sum*100),pr=pct100(kc);
  let at=0;const ring=pc.map((v,j)=>{const len=v>2&&v<98?v-1.2:v,s=`<circle r="40" cx="56" cy="56" pathLength="100" stroke="var(--${E[j][0]})" stroke-dasharray="${len} ${100-len}" stroke-dashoffset="${-at}"><title>${E[j][2]}: ${pr[j]}%</title></circle>`;at+=v;return s}).join('');
- return `<div class="a split" style="--i:${i}"><svg viewBox="0 0 112 112" role="img" aria-label="Calorias: proteína ${pr[0]}%, hidratos ${pr[1]}%, gordura ${pr[2]}%"><g transform="rotate(-90 56 56)">${ring}</g><text class="tot" x="56" y="58" text-anchor="middle">${fmt(t.kcal)}</text><text class="sub" x="56" y="74" text-anchor="middle">kcal</text></svg>`+
-  `<div><h3>${k===today()?'O teu dia até agora':'Distribuição do dia'}</h3><ul>${E.map(([x,,l],j)=>`<li><i style="--x:var(--${x})"></i>${l} <b>${pr[j]}%</b> <small>meta ${gp[j]}%</small></li>`).join('')}</ul></div></div>`}
+ const done=!!S.days[k]?.done,pop=done&&finPop;finPop=false;
+ return `<div class="a${pop?' new':''}" style="--i:${i}"><div class="split"><svg viewBox="0 0 112 112" role="img" aria-label="Calorias: proteína ${pr[0]}%, hidratos ${pr[1]}%, gordura ${pr[2]}%"><g transform="rotate(-90 56 56)">${ring}</g><text class="tot" x="56" y="58" text-anchor="middle">${fmt(t.kcal)}</text><text class="sub" x="56" y="74" text-anchor="middle">kcal</text></svg>`+
+  `<div><h3>${done?'Dia finalizado':k===today()?'O teu dia até agora':'Distribuição do dia'}</h3><ul>${E.map(([x,,l],j)=>`<li><i style="--x:var(--${x})"></i>${l} <b>${pr[j]}%</b> <small>meta ${gp[j]}%</small></li>`).join('')}</ul></div></div>${done?daySum(k,t,g):''}</div>`}
+/* the finished day against its goals, and where the scale would go if every day were like this one */
+let finPop=false;
+function daySum(k,t,g){const dk=t.kcal-g.kcal,dp=g.p-t.p;
+ const kc=Math.abs(dk)<=g.kcal*.1?'na meta':`${fmt(Math.abs(dk))} kcal ${dk>0?'acima':'abaixo'}`,pc=dp<=g.p*.05?'meta feita':`faltaram ${fmt(dp)} g`;
+ let proj='';const r=tdee(),w=[...S.weights].filter(x=>x.d<=k).sort((a,b)=>a.d<b.d?-1:1).at(-1);
+ if(r.kcal&&w){const d=(t.kcal-r.kcal)*35/KCAL_KG;proj=`<p class="note">Se todos os dias fossem como este, daqui a 5 semanas pesarias cerca de ${fmt(w.kg+d,1)} kg (${d>=0?'+':'−'}${fmt(Math.abs(d),1)} kg).</p>`}
+ return `<div class="fsum"><span><b>Calorias</b>${fmt(t.kcal)} de ${fmt(g.kcal)} · ${kc}</span><span><b>Proteína</b>${fmt(t.p)} de ${fmt(g.p)} g · ${pc}</span></div>`+proj}
+const FIN_ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.4 2.8 2.8L16.2 9.8"/></svg>';
+function finBtn(){const b=$('dfin'),has=meals(cur).length>0,done=!!S.days[cur]?.done;
+ b.hidden=!has;if(!has)return;
+ b.setAttribute('aria-pressed',done);b.title=done?'Toca para reabrir o dia':'';
+ b.innerHTML=FIN_ICO+(done?'Dia finalizado':'Finalizar dia')}
 function renderLog(){const log=S.days[cur]?.log||[],n=log.length,seen=shown[cur]??n,st=i=>` style="--i:${Math.max(0,i-(n-6))}"`;
  if(!n)$('log').innerHTML=`<div class="empty">O que comeste?</div>`;
  else $('log').innerHTML=log.map((e,i)=>{const c=i>=seen?' new':'';return e.k==='u'?`<div class="u${c}"${st(i)}><time>${hm(e.ts)}</time>${esc(e.t)}</div>`:mealCard(e,i,c,st(i))}).join('')+(busy?'<div class="a typing new"><i></i><i></i><i></i><span>A calcular…</span></div>':dayDonut(cur,Math.min(n,6)));
- shown[cur]=n;
+ shown[cur]=n;finBtn();
  requestAnimationFrame(()=>$('log').scrollTo({top:1e9,behavior:RM.matches?'auto':'smooth'}))}
 function header(){const t=today(),d=parseKey(cur),first=logged()[0];
  const n=first?Math.round((d-parseKey(first))/864e5)+1:1;
@@ -857,14 +882,14 @@ function renderAvg(){const sel=selKey(),r=selRange(sel),p=r.p,t0=today();renderP
  if(p){const end=phaseEnd(p),n=dayDiff(p.start,end||t0)+1,g=p.goals;
   $('pinfo').innerHTML=`<div class="pinfo"><div><b>${esc(p.name)}</b><small>${lab(p.start)} → ${end?lab(end)+' · '+n+' dias':'hoje · dia '+n}</small><small>Meta ${fmt(g.kcal)} kcal · P ${fmt(g.p)} · H ${fmt(g.c)} · G ${fmt(g.f)}</small></div><button class="lnk" data-pedit="${esc(p.id)}">Editar</button></div>`}
  else $('pinfo').innerHTML='';
- const ks=logged().filter(k=>k!==t0&&k>=r.from&&k<=r.to);
- $('avgnote').textContent=!ks.length?(p?'Ainda não há dias completos nesta fase.':'As médias aparecem depois do primeiro dia completo.'):(p?'Dias completos desta fase, sem contar hoje.':'Todos os dias registados, sem contar hoje.');
+ const tDone=!!S.days[t0]?.done,ks=logged().filter(k=>(k!==t0||tDone)&&k>=r.from&&k<=r.to),hoje=tDone?'com hoje (finalizado)':'sem contar hoje';
+ $('avgnote').textContent=!ks.length?(p?'Ainda não há dias completos nesta fase.':'As médias aparecem depois do primeiro dia completo (ou quando finalizares o dia).'):(p?`Dias completos desta fase, ${hoje}.`:`Todos os dias registados, ${hoje}.`);
  if(!ks.length){$('avg').innerHTML='';return}
  // average intake against the average goal of those days (goals differ between phases)
  const a={kcal:0,p:0,c:0,f:0},g={kcal:0,p:0,c:0,f:0};
  ks.forEach(k=>{const t=totals(k),gg=goalsFor(k);MAC.forEach(([x])=>{a[x]+=t[x]/ks.length;g[x]+=gg[x]/ks.length})});
  const hit=ks.filter(k=>{const gk=goalsFor(k).kcal;return Math.abs(totals(k).kcal-gk)<=gk*.1}).length;
- const span=dayDiff(r.from,r.to<t0?r.to:addDays(t0,-1))+1;
+ const span=dayDiff(r.from,r.to<t0?r.to:tDone?t0:addDays(t0,-1))+1;
  const cells=MAC.map(([x,l])=>[l+'/dia',fmt(a[x]),(x==='kcal'?' kcal':' g')+' · '+fmt(g[x]?a[x]/g[x]*100:0)+'%',x==='kcal'?'k':x]);
  if(!p){const k7=ks.filter(k=>dayDiff(k,t0)<=7);if(k7.length&&k7.length<ks.length)cells.splice(1,0,['Calorias/dia, 7 d',fmt(k7.reduce((s,k)=>s+totals(k).kcal,0)/k7.length),' kcal','k'])}
  cells.push(['Dias registados',ks.length,span>ks.length?' de '+span:'',null],['Dias na meta ±10%',hit+'/'+ks.length,'',null]);
@@ -873,16 +898,16 @@ function renderAvg(){const sel=selKey(),r=selRange(sel),p=r.p,t0=today();renderP
  $('avg').innerHTML=cells.map(([l,v,u,c],i)=>`<div class="st" style="--i:${i}"><b>${l}</b><span class="num"${c?` style="color:var(--${c})"`:''}>${v}</span><small>${u}</small></div>`).join('')}
 /* daily kcal over the chosen period: bars take the phase colour, the dashed goal steps between phases */
 function drawK(){const s=$('ksvg'),W=s.clientWidth,H=s.clientHeight;if(!W)return;s._w=W;s._h=H;
- const r=selRange(selKey()),t0=today(),ks=[];for(let k=r.from;k<=r.to;k=addDays(k,1))ks.push(k);
+ const r=selRange(selKey()),t0=today(),tDone=!!S.days[t0]?.done,ks=[];for(let k=r.from;k<=r.to;k=addDays(k,1))ks.push(k);
  if(ks.length>150)ks.splice(0,ks.length-150);if(!ks.length)ks.push(t0);
  const N=Math.max(ks.length,7),v=ks.map(k=>totals(k).kcal),gs=ks.map(k=>goalsFor(k).kcal),mx=Math.max(...gs.map(g=>g*1.15),...v);
  const L=46,R=14,T=18,B=30,bw=(W-L-R)/N,y=x=>T+(H-T-B)*(1-x/mx),dl=Math.min(1,28/N),xe=L+ks.length*bw;
  const every=Math.max(1,Math.ceil(ks.length/Math.max(2,Math.floor((W-L-R)/52))));
  let o='';[0,.5,1].forEach(f=>{const val=Math.round(mx*f/500)*500;o+=`<line x1="${L}" x2="${W-R}" y1="${y(val)}" y2="${y(val)}" stroke="var(--line)"/><text x="${L-8}" y="${y(val)+4}" text-anchor="end">${val}</text>`});
  v.forEach((x,i)=>{const h=y(0)-y(x),cx=L+i*bw,w=bw*(N>40?.72:.62),ph=phaseOf(ks[i]);
-  o+=`<rect class="b" style="--i:${(i*dl).toFixed(2)}" x="${cx+(bw-w)/2}" y="${y(x)}" width="${w}" height="${Math.max(h,0)}" rx="${Math.min(w/2,8)}" fill="var(--${ph?TY[ph.type][1]:'k'})" opacity="${ks[i]===cur?1:ks[i]===t0?.5:.8}"/>`;
+  o+=`<rect class="b" style="--i:${(i*dl).toFixed(2)}" x="${cx+(bw-w)/2}" y="${y(x)}" width="${w}" height="${Math.max(h,0)}" rx="${Math.min(w/2,8)}" fill="var(--${ph?TY[ph.type][1]:'k'})" opacity="${ks[i]===cur?1:ks[i]===t0&&!tDone?.5:.8}"/>`;
   if(i%every===0){const d=parseKey(ks[i]);o+=`<text x="${cx+bw/2}" y="${H-9}" text-anchor="middle">${d.getDate()}/${d.getMonth()+1}</text>`}});
- const done=ks.filter(k=>k!==t0&&meals(k).length),av=done.length?done.reduce((a,k)=>a+totals(k).kcal,0)/done.length:null;
+ const done=ks.filter(k=>(k!==t0||tDone)&&meals(k).length),av=done.length?done.reduce((a,k)=>a+totals(k).kcal,0)/done.length:null;
  if(av!=null)o+=`<g class="goal"><line x1="${L}" x2="${xe}" y1="${y(av)}" y2="${y(av)}" stroke="var(--ink)" stroke-opacity=".55" stroke-width="2" stroke-dasharray="1.5 4" stroke-linecap="round"/><text x="${L+6}" y="${y(av)+17}" style="fill:var(--ink)">média ${fmt(av)}</text></g>`;
  // the current goal carries on across the empty slots to the right edge
  const gpts=gs.map((g,i)=>`${L+i*bw},${y(g)} ${L+(i+1)*bw},${y(g)}`).join(' ')+(ks.length<N?` ${W-R},${y(gs.at(-1))}`:'');
@@ -1113,6 +1138,9 @@ $('msg').addEventListener('input',e=>{const t=e.target;t.style.height='';t.style
 $('log').addEventListener('click',e=>{const b=e.target.closest('[data-tog],[data-edit]');if(!b)return;
  if(b.dataset.edit!=null){const m=S.days[cur].log[+b.dataset.edit];m.del=true;$('msg').value=m.text;$('msg').dispatchEvent(new Event('input'));save();renderAll();$('msg').focus();return}
  const m=S.days[cur].log[+b.dataset.tog];m.del=!m.del;save();renderAll()});
+// finish the day (tap again to reopen): the summary closes the log and a finished today counts in the averages
+$('dfin').onclick=()=>{const d=S.days[cur];if(!d)return;if(d.done)delete d.done;else{d.done=Date.now();finPop=true}
+ save();renderAll();const b=$('dfin');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')};
 $('custom').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;delete S.custom[b.dataset.del];save();renderCustom()});
 const shift=n=>{const d=parseKey(cur);d.setDate(d.getDate()+n);const k=keyOf(d);if(k<=today()){cur=k;renderAll();MAC.forEach(([x])=>$('mv-'+x)._v=0);meters();animate($('chat'))}};
 $('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);
