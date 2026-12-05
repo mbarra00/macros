@@ -313,7 +313,7 @@ svg.an .goal{animation:fade .7s ease both .7s}
    <div class="acts"><button class="btn ghost" id="bgoals">Alterar objetivos</button><button class="btn ghost" id="bclear">Limpar dados</button></div>
    <div class="acts"><button class="btn ghost" id="bexp">Exportar cópia</button><button class="btn ghost" id="bimp">Importar ficheiro</button><button class="btn ghost" id="bpaste">Colar histórico</button><button class="btn ghost" id="bcode" hidden>Importar com código</button><input type="file" id="fimp" accept=".json,.csv,.txt,application/json,text/csv,text/plain" hidden></div>
    <p class="note" id="impnote"></p>
-   <p class="note" style="margin-top:12px">Dados guardados só neste telemóvel. Valores por 100 g das tabelas do INSA e do USDA (arredondados); produtos de marca pesquisados no Open Food Facts.</p></section>
+   <p class="note" style="margin-top:12px">Dados guardados só neste telemóvel. Valores por 100 g das tabelas do INSA, do USDA e da TACO (arredondados); produtos de marca pesquisados no Open Food Facts.</p></section>
  </aside>
  <aside id="mealsp" class="sheet">
   <section class="blk" style="--d:0"><h2 id="mtitle">Nova refeição</h2>
@@ -385,7 +385,7 @@ const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').re
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 
 /* ---------- food table: per 100 g (ml for drinks), INSA / USDA, rounded ----------
-   [aliases, kcal, protein, carbs, fat, grams per unit, typical portion g, flags (s salty, v fruit/veg, l drink,
+   [aliases, kcal, protein, carbs, fat, grams per unit, typical portion g, flags (s salty, v fruit/veg, l drink, t values from the Brazilian TACO table,
    h takes a fruit or vegetable as its flavour: «sopa de abóbora», «sumo de manga»), grams per slice] */
 const FOODS=[
 ['pão,pães,pao,pão de trigo,carcaça,papo seco',270,9,53,1.8,60,60,'',30],
@@ -430,6 +430,22 @@ const FOODS=[
 ['carne picada crua',215,18.6,0,15,150,150],
 ['bife,bifes,bife de vaca,vaca,carne de vaca,novilho,vitela',190,29,0,8,150,150],
 ['bife cru,bifes crus',137,21,0,5.8,150,150],
+['picanha,picanha grelhada',289,26.4,0,19.5,180,180,'t',50],
+['picanha crua',213,18.8,0,14.7,200,200,'t',60],
+// cuts, grilled or roasted, weighed cooked (TACO for the Brazilian cuts, USDA for the rest)
+['maminha,maminha grelhada',153,30.7,0,2.4,200,200,'t',50],
+['entrecôte,entrecote,entrecôtes,rib eye,ribeye',271,24.9,0,19,200,200],
+['vazia,bife da vazia,contra filé,contrafilé',278,32.4,0,15.5,200,200,'t'],
+['alcatra,miolo de alcatra',241,31.9,0,11.6,180,180,'t',50],
+['lombo de vaca,bife do lombo,filé mignon,lombinho de vaca,tornedó,tornedós',211,32.8,0,8.8,150,150],
+['costela,costela de vaca,costelas de vaca',398,30.2,0,30.3,250,250],
+['entrecosto,entrecostos,costelinha,costelinhas',397,29.1,0,30.3,200,200],
+['coxa de frango,coxas de frango,perna de frango,pernas de frango,sobrecoxa,sobrecoxas',232,26,0,13.5,100,150],
+['asas de frango,asa de frango,asas,asinhas',290,26.9,0,19.5,30,150],
+['borrego,cordeiro,costeletas de borrego,perna de borrego',258,25.6,0,16.5,150,150],
+['cabrito',143,27.1,0,3,150,150],
+['coelho',197,29.1,0,8.1,150,150],
+['pato,peito de pato,magret',337,19,0,28.4,150,150],
 ['porco,lombo,lombo de porco,febras,febra,costeletas',200,27,0,10,150,150],
 ['porco cru,lombo cru',144,19.5,0,7.2,150,150],
 ['hambúrguer,hambúrgueres,hamburger',250,26,0,16,100,100],
@@ -554,7 +570,7 @@ const FOODS=[
 ['barra de proteína,barra proteica,barras de proteína',350,33,35,11,60,60],
 ['bifana,bifanas',240,15,24,9,180,180,'s'],
 ['francesinha',230,12,15,13,550,550,'s']];
-const DB=FOODS.map(([a,kcal,p,c,f,unit,portion,fl='',slice])=>{const al=a.split(',');return{name:cap(al[0]),aliases:al,kcal,p,c,f,unit,portion,slice,salty:fl.includes('s'),veg:fl.includes('v'),liq:fl.includes('l'),hold:fl.includes('h'),src:'INSA/USDA'}});
+const DB=FOODS.map(([a,kcal,p,c,f,unit,portion,fl='',slice])=>{const al=a.split(',');return{name:cap(al[0]),aliases:al,kcal,p,c,f,unit,portion,slice,salty:fl.includes('s'),veg:fl.includes('v'),liq:fl.includes('l'),hold:fl.includes('h'),src:fl.includes('t')?'TACO':'INSA/USDA'}});
 /* raw vs cooked: foods weighed either way. [cooked entry, raw entry, cooked label, raw label]
    Without a word saying which, the app uses the last one you named for that food (cooked at first). */
 const TWINS=[['arroz','arroz cru','Arroz cozido','Arroz cru'],['arroz integral','arroz integral cru','Arroz integral cozido','Arroz integral cru'],
@@ -562,7 +578,7 @@ const TWINS=[['arroz','arroz cru','Arroz cozido','Arroz cru'],['arroz integral',
  ['quinoa','quinoa crua','Quinoa cozida','Quinoa crua'],['couscous','couscous cru','Couscous cozido','Couscous cru'],
  ['batata','batata crua','Batata cozida','Batata crua'],['batata doce','batata doce crua','Batata-doce cozinhada','Batata-doce crua'],
  ['frango','frango cru','Frango cozinhado','Frango cru'],['peru','peru cru','Peru cozinhado','Peru cru'],
- ['carne picada','carne picada crua','Carne picada cozinhada','Carne picada crua'],['bife','bife cru','Bife cozinhado','Bife cru'],
+ ['carne picada','carne picada crua','Carne picada cozinhada','Carne picada crua'],['bife','bife cru','Bife cozinhado','Bife cru'],['picanha','picanha crua','Picanha grelhada','Picanha crua'],
  ['porco','porco cru','Porco cozinhado','Porco cru'],['salmão','salmão cru','Salmão cozinhado','Salmão cru'],
  ['grão','grão seco','Grão cozido','Grão seco'],['feijão','feijão seco','Feijão cozido','Feijão seco'],['lentilhas','lentilhas secas','Lentilhas cozidas','Lentilhas secas']];
 TWINS.forEach(([a,b,la,lb])=>{const f=x=>DB.find(d=>d.aliases[0]===x),tw={key:a,cooked:f(a),raw:f(b)};
@@ -624,7 +640,8 @@ function chunks(toks){const first=toks.find(t=>t.t!=='S'),mode=first&&first.t===
  close();return{mode,ch}}
 function buildIndex(){const idx=new Map();
  const add=(alias,food,pri)=>{const ws=wordsOf(alias);if(!ws.length)return;const k=sing(ws[0]);if(!idx.has(k))idx.set(k,[]);idx.get(k).push({ws,food,pri})};
- DB.forEach(f=>f.aliases.forEach(a=>add(a,f,0)));Object.values(S.custom).forEach(f=>add(f.name,f,1));return idx}
+ // your label values beat the table; a guess found online loses to it, so foods added to the table later take over
+ DB.forEach(f=>f.aliases.forEach(a=>add(a,f,0)));Object.values(S.custom).forEach(f=>add(f.name,f,f.off?-1:1));return idx}
 function segment(words,idx){const n=words.length,best=Array(n+1),keys=[...idx.keys()];best[n]={u:0,p:0,seg:[]};
  for(let i=n-1;i>=0;i--){const cand=[],w=words[i];
   const opts=[...(idx.get(sing(w))||[]),...(w.length>=5?keys.filter(k=>k!==sing(w)&&near(k,w)).flatMap(k=>idx.get(k)):[])];
